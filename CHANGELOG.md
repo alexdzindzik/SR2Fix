@@ -4,7 +4,9 @@
 
 Updated with every delivery. Dates are day/month/year. Every fix acts only in memory (proxy `dinput8.dll`); nothing is written to the game executable. For technical details, ini keys and how to undo each item, see [docs/technical.md](docs/technical.md).
 
-## Unreleased (since 06/12/2026)
+## 0.1.0 (16/12/2026)
+
+First public release. Covers the work since 06/12/2026.
 
 ### Base
 - Proxy `dinput8.dll` with a log, settings in `sr2fix.ini`, and an installer and uninstaller.

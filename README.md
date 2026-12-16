@@ -28,6 +28,33 @@ Each feature has its own switch in `sr2fix.ini`. The full list is in the [change
 
 Keep the game at 60 FPS: its physics misbehaves above that.
 
+## Install
+
+1. Download the zip from the [latest release](https://github.com/alexdzindzik/SR2Fix/releases/latest) and extract it.
+2. Close the game.
+3. Open PowerShell in the extracted folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Language en
+```
+
+The script finds the Steam installation by itself. For any other copy, such as GOG, add `-GamePath "C:\path\to\Saints Row 2"`. An existing `sr2fix.ini` is kept. The script refuses to run if the folder already has a `dinput8.dll` from something else.
+
+To install by hand, copy `dinput8.dll` and `config\sr2fix.en.ini` to the game folder and rename the ini to `sr2fix.ini`.
+
+The release settings also turn on color grading (F10) and maximum model detail (F7), which are off in the source code defaults. The `[Night]` options stay off because their in-game test is not finished.
+
+### Optional files
+
+With [Python](https://www.python.org/) plus `numpy` and `Pillow`, the installer also generates the sharp fonts, the draw distance tables and the button icons. Without it, the game uses its originals. The scripts read the packages of your own copy of the game and write edited copies to `sr2fix_files`. The original packages are never changed. You can also run them yourself:
+
+| Script | What it generates |
+|---|---|
+| `python tools\font_hd.py <game folder>` | Sharp HUD fonts |
+| `python tools\lod_files.py <game folder>` | Longer draw distance for cars and trees, lighter fog, purple sunset |
+| `python tools\button_icons.py <game folder>` | Correct A and X button icons |
+| `python tools\night_files.py <game folder>` | Night tables, used when `[Night] Tables=1` (the installer does not run it) |
+
 ## Build
 
 You need Visual Studio 2022 (or its Build Tools) with the C++ toolset, CMake, and the Windows SDK.
@@ -40,28 +67,7 @@ ctest --preset release
 
 The tests run in a temporary folder and never touch the game folder.
 
-## Install
-
-Close the game and run this from the project folder:
-
-```powershell
-.\tools\install.ps1 -Language en
-```
-
-The script finds the Steam installation by itself. For any other copy, add `-GamePath "C:\path\to\Saints Row 2"`. An existing `sr2fix.ini` is kept. The script refuses to run if the folder already has a `dinput8.dll` from something else.
-
-The sharp HUD fonts need Python with `numpy` and `Pillow`. Without them the game uses its original fonts.
-
-### Optional files
-
-These scripts read the packages of your own copy of the game and write edited copies to `sr2fix_files`. The original packages are never changed.
-
-| Script | What it generates |
-|---|---|
-| `python tools\font_hd.py <game folder>` | Sharp HUD fonts (the installer already runs it) |
-| `python tools\lod_files.py <game folder>` | Longer draw distance for cars and trees, lighter fog, purple sunset |
-| `python tools\button_icons.py <game folder>` | Correct A and X button icons |
-| `python tools\night_files.py <game folder>` | Night tables, used when `[Night] Tables=1` |
+To install your own build, run `.\tools\install.ps1 -Language en` from the project folder.
 
 ## What changes in the game folder
 
@@ -86,4 +92,4 @@ To turn off a single feature, set its option to the original value in `sr2fix.in
 
 ## Legal
 
-This is an unofficial fan project, not affiliated with or endorsed by the owners of Saints Row. It contains no game files, and you need your own copy of the game. No license has been chosen yet, so all rights are reserved for now.
+This is an unofficial fan project, not affiliated with or endorsed by the owners of Saints Row. It contains no game files, and you need your own copy of the game. The code is released under the [MIT license](LICENSE).

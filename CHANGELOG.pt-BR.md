@@ -6,7 +6,9 @@ Atualizado a cada entrega. Datas no formato dia/mes/ano.
 Todas as correcoes atuam so em memoria (proxy `dinput8.dll`); nada e gravado no executavel do jogo.
 Detalhes tecnicos, chaves do ini e como desfazer cada item: ver `docs/tecnico.pt-BR.md`.
 
-## Ainda nao lancado (desde 06/12/2026)
+## 0.1.0 (16/12/2026)
+
+Primeira versao publica. Reune o trabalho desde 06/12/2026.
 
 ### Base
 - Proxy `dinput8.dll` com log, configuracao por `sr2fix.ini` e instalador/desinstalador com backup.

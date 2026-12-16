@@ -28,6 +28,33 @@ Cada recurso tem a sua chave no `sr2fix.ini`. A lista completa está no [registr
 
 Mantenha o jogo em 60 FPS: a física dele se comporta mal acima disso.
 
+## Instalar
+
+1. Baixe o zip do [release mais recente](https://github.com/alexdzindzik/SR2Fix/releases/latest) e extraia.
+2. Feche o jogo.
+3. Abra o PowerShell na pasta extraída e rode:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\install.ps1
+```
+
+O script acha a instalação da Steam sozinho. Para outra cópia, como a da GOG, use `-GamePath "C:\caminho\Saints Row 2"`. Um `sr2fix.ini` que já exista é mantido. O script se recusa a rodar se a pasta já tiver uma `dinput8.dll` de outra origem.
+
+Para instalar à mão, copie `dinput8.dll` e `config\sr2fix.ini` para a pasta do jogo.
+
+O ini do release também liga a gradação de cor (F10) e o detalhe máximo dos modelos (F7), que ficam desligados no padrão do código. As opções de `[Night]` continuam desligadas porque o teste delas no jogo ainda não terminou.
+
+### Arquivos opcionais
+
+Com o [Python](https://www.python.org/) e os pacotes `numpy` e `Pillow`, o instalador também gera as fontes nítidas, as tabelas de distância e os ícones dos botões. Sem ele, o jogo usa os originais. Os scripts leem os pacotes da sua própria cópia do jogo e gravam cópias editadas em `sr2fix_files`. Os pacotes originais nunca são alterados. Você também pode rodar cada um:
+
+| Script | O que gera |
+|---|---|
+| `python tools\font_hd.py <pasta do jogo>` | Fontes nítidas do HUD |
+| `python tools\lod_files.py <pasta do jogo>` | Distância maior para carros e árvores, neblina mais leve, pôr do sol roxo |
+| `python tools\button_icons.py <pasta do jogo>` | Ícones corretos dos botões A e X |
+| `python tools\night_files.py <pasta do jogo>` | Tabelas da noite, usadas com `[Night] Tables=1` (o instalador não roda este) |
+
 ## Compilar
 
 É preciso ter o Visual Studio 2022 (ou o Build Tools dele) com o conjunto de ferramentas C++, o CMake e o Windows SDK.
@@ -40,28 +67,7 @@ ctest --preset release
 
 Os testes rodam numa pasta temporária e nunca tocam na pasta do jogo.
 
-## Instalar
-
-Feche o jogo e rode, na pasta do projeto:
-
-```powershell
-.\tools\install.ps1
-```
-
-O script acha a instalação da Steam sozinho. Para outra cópia, use `-GamePath "C:\caminho\Saints Row 2"`. Um `sr2fix.ini` que já exista é mantido. O script se recusa a rodar se a pasta já tiver uma `dinput8.dll` de outra origem.
-
-As fontes nítidas do HUD precisam do Python com `numpy` e `Pillow`. Sem eles, o jogo usa as fontes originais.
-
-### Arquivos opcionais
-
-Estes scripts leem os pacotes da sua própria cópia do jogo e gravam cópias editadas em `sr2fix_files`. Os pacotes originais nunca são alterados.
-
-| Script | O que gera |
-|---|---|
-| `python tools\font_hd.py <pasta do jogo>` | Fontes nítidas do HUD (o instalador já roda) |
-| `python tools\lod_files.py <pasta do jogo>` | Distância maior para carros e árvores, neblina mais leve, pôr do sol roxo |
-| `python tools\button_icons.py <pasta do jogo>` | Ícones corretos dos botões A e X |
-| `python tools\night_files.py <pasta do jogo>` | Tabelas da noite, usadas com `[Night] Tables=1` |
+Para instalar a sua própria compilação, rode `.\tools\install.ps1` na pasta do projeto.
 
 ## O que muda na pasta do jogo
 
@@ -86,4 +92,4 @@ Para desligar um recurso só, volte a opção dele ao valor original no `sr2fix.
 
 ## Aviso legal
 
-Este é um projeto de fã, não oficial, sem vínculo com os donos de Saints Row nem aprovação deles. Ele não contém arquivos do jogo, e você precisa ter a sua própria cópia. Ainda não há uma licença escolhida, então, por enquanto, todos os direitos são reservados.
+Este é um projeto de fã, não oficial, sem vínculo com os donos de Saints Row nem aprovação deles. Ele não contém arquivos do jogo, e você precisa ter a sua própria cópia. O código é distribuído sob a [licença MIT](LICENSE).
