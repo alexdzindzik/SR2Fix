@@ -1,0 +1,7 @@
+build/
+backups/
+install-manifest.json
+*.log
+*.dmp
+.venv/
+/re/
