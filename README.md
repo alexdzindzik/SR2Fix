@@ -4,7 +4,7 @@
 
 A fix for the PC version of Saints Row 2 (`SR2_pc.exe`, 32-bit, DirectX 9), written from scratch in C++. It works as a proxy `dinput8.dll`: every correction is applied in memory while the game runs. No game file is modified, and the Steam DRM is left alone.
 
-> Work in progress. It has been tested on a single PC, so expect rough edges. The in-game panel and the log are in Portuguese for now.
+> Work in progress. It has been tested on a single PC, so expect rough edges. The log is only in Portuguese for now.
 
 ## What it does
 
@@ -15,7 +15,7 @@ A fix for the PC version of Saints Row 2 (`SR2_pc.exe`, 32-bit, DirectX 9), writ
 - **Image:** sharper and softer shadows, full-resolution ambient occlusion, anisotropic filtering, sharp HUD fonts, longer draw distance, optional color grading, and adjustable bloom, blur and cutscene bars.
 - **Camera:** on-foot presets, field of view, an alternative car camera, and control over auto-centering and the handbrake swing.
 - **Controller:** Xbox button icons that switch automatically with the keyboard, plus shortcuts.
-- **In-game panel:** F4, or Back + D-pad down, changes the options while you play.
+- **In-game panel:** F4, or Back + D-pad down, changes the options while you play. It is available in English and Portuguese (`[Overlay] Language`, or the Panel page).
 
 Each feature has its own switch in `sr2fix.ini`. The full list is in the [changelog](CHANGELOG.md), and how each one works is in the [technical notes](docs/technical.md).
 

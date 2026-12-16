@@ -8,6 +8,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "fixes/camera_rules.h"
 #include "fixes/car_recenter.h"
 #include "fixes/car_slide.h"
@@ -286,13 +287,13 @@ DWORD WINAPI Thread(void*) {
             g_preset = (g_preset + 1) % kPresets;
             Reapply(true, false);
             LOG_I("[Camera] Preset: %s", kNames[g_preset]);
-            overlay::Notify("C\xE2mera a p\xE9: %s", kNames[g_preset]);
+            overlay::Notify(ui_lang::T("C\xE2mera a p\xE9: %s"), ui_lang::T(kNames[g_preset]));
         }
         if (Pressed(g_s.carToggleKey, &carDown) | pad_shortcuts::Take(pad_shortcuts::kCarCamera)) {
             g_carStyle = !g_carStyle;
             Reapply(false, true);
             LOG_I("[Camera] Camera de carro: %s", g_carStyle ? "GTA 4" : "original");
-            overlay::Notify("C\xE2mera do carro: %s", g_carStyle ? "GTA 4" : "ORIGINAL");
+            overlay::Notify(ui_lang::T("C\xE2mera do carro: %s"), g_carStyle ? "GTA 4" : "ORIGINAL");
         }
         if (long uses = car_recenter::Uses(); uses != recenterUses) {
             if (!recenterUses) LOG_I("[Camera] Retorno automatico: o jogo pediu o tempo no carro e recebeu o do fix");

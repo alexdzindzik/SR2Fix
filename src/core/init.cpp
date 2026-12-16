@@ -77,6 +77,7 @@ overlay::Settings OverlaySettings(const Config& c) {
     s.key = c.overlayKey;
     s.corner = c.overlayCorner;
     s.scale = c.overlayScale;
+    s.language = c.overlayLanguage;
     return s;
 }
 

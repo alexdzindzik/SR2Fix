@@ -6,6 +6,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "fixes/shadow_soft_math.h"
 #include "shaders/shadow_soft_12.h"
 #include "shaders/shadow_soft_16.h"
@@ -239,7 +240,7 @@ HRESULT STDMETHODCALLTYPE H_SetPs(IDirect3DDevice9* d, IDirect3DPixelShader9* ps
             if (down && !g_softKeyDown && GameFocused()) {
                 g_softOn = !g_softOn;
                 LOG_I("[Sombras] Tecla: borda suave %s", g_softOn ? "ligada" : "desligada (combinador do jogo)");
-                overlay::Notify("Borda suave das sombras: %s", g_softOn ? "LIGADA" : "DESLIGADA");
+                overlay::Notify(ui_lang::T("Borda suave das sombras: %s"), ui_lang::T(g_softOn ? "LIGADA" : "DESLIGADA"));
             }
             g_softKeyDown = down;
         }

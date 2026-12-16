@@ -6,6 +6,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "fixes/game_clock.h"
 #include "fixes/night_math.h"
 #include "fixes/pad_shortcuts.h"
@@ -234,7 +235,7 @@ void OnPresent(IDirect3DDevice9* dev) {
     if ((down && !g_keyDown && GameHasFocus()) || pad) {
         g_on = !g_on;
         LOG_I("[Color] Gradacao %s %s", g_on ? "ligada" : "desligada", pad ? "pelo controle" : "pela tecla");
-        overlay::Notify("Cor%s: %s", g_night ? " e noite" : "", g_on ? "LIGADA" : "DESLIGADA");
+        overlay::Notify(ui_lang::T(g_night ? "Cor e noite: %s" : "Cor: %s"), ui_lang::T(g_on ? "LIGADA" : "DESLIGADA"));
     }
     g_keyDown = down;
     if (!g_on || g_failed) return;

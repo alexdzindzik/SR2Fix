@@ -131,6 +131,7 @@ struct Config {
     int overlayKey = 0x73;  // F4
     int overlayCorner = 0;  // 0 TopLeft, 1 TopRight, 2 BottomLeft, 3 BottomRight
     float overlayScale = 1.0f;
+    int overlayLanguage = 0;  // 0 Auto (idioma do Windows), 1 pt-BR, 2 en
     // [Debug] (so vale em build Debug)
     bool debugTestCrash = false;
 

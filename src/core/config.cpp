@@ -236,6 +236,13 @@ Config ConfigFromIni(const IniData& ini) {
     GetBool(ini, "overlay", "notify", cfg.overlayNotify, cfg);
     GetKey(ini, "overlay", "key", cfg.overlayKey, cfg);
     GetFloat(ini, "overlay", "scale", cfg.overlayScale, 0.5f, 3.0f, cfg);
+    if (const std::string* l = Find(ini, "overlay", "language")) {
+        std::string v = Lower(Trim(*l));
+        if (v == "auto") cfg.overlayLanguage = 0;
+        else if (v == "pt-br" || v == "pt") cfg.overlayLanguage = 1;
+        else if (v == "en") cfg.overlayLanguage = 2;
+        else cfg.warnings.push_back("[Overlay] Language=" + *l + " invalido (Auto, pt-BR ou en); mantendo Auto");
+    }
     if (const std::string* c = Find(ini, "overlay", "corner")) {
         const char* const corners[] = {"topleft", "topright", "bottomleft", "bottomright"};
         std::string v = Lower(Trim(*c));

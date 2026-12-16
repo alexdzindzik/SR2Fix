@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "fixes/ui_lang.h"
+
 namespace sr2fix {
 namespace overlay_menu {
 
@@ -120,10 +122,10 @@ inline std::string Display(const Item& it, const Values& v) {
     std::string r = Raw(it, v);
     switch (it.kind) {
     case Kind::Bool:
-        return Truthy(r) ? "LIGADO" : "DESLIGADO";
+        return ui_lang::T(Truthy(r) ? "LIGADO" : "DESLIGADO");
     case Kind::Choice: {
         int i = ChoiceIndex(it, v);
-        return i >= 0 ? Choices(it)[static_cast<size_t>(i)].label : r;
+        return i >= 0 ? ui_lang::T(Choices(it)[static_cast<size_t>(i)].label.c_str()) : r;
     }
     case Kind::Range:
         return Fmt(static_cast<float>(std::atof(r.c_str())));

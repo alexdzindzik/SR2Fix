@@ -18,6 +18,7 @@ struct Settings {
     int key = 0x73;     // F4
     int corner = 0;     // 0 sup. esquerdo, 1 sup. direito, 2 inf. esquerdo, 3 inf. direito
     float scale = 1.0f;
+    int language = 0;   // ui_lang::Mode: 0 Auto (idioma do Windows), 1 portugues, 2 ingles
 };
 
 void Configure(const Settings& s, const std::wstring& iniPath);

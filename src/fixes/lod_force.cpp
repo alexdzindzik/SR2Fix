@@ -7,6 +7,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "core/patch.h"
 #include "fixes/loose_rules.h"
 
@@ -108,7 +109,7 @@ DWORD WINAPI KeyThread(void*) {
         if (down && !was && GameHasFocus()) {
             g_mesh = !g_mesh;
             LOG_I("[LOD] Tecla: modelos %s", g_mesh ? "sempre no detalhe maximo" : "pela distancia (original)");
-            overlay::Notify("Detalhe m\xE1ximo dos modelos: %s", g_mesh ? "LIGADO" : "DESLIGADO");
+            overlay::Notify(ui_lang::T("Detalhe m\xE1ximo dos modelos: %s"), ui_lang::T(g_mesh ? "LIGADO" : "DESLIGADO"));
         }
         was = down;
         Sleep(50);

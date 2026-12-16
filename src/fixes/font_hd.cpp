@@ -11,6 +11,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "fixes/font_hd_math.h"
 
 namespace sr2fix {
@@ -308,7 +309,7 @@ HRESULT STDMETHODCALLTYPE H_SetTexture(IDirect3DDevice9* dev, DWORD stage, IDire
                 if (down && !g_keyDown && GameFocused()) {
                     g_on = !g_on;
                     LOG_I("[Fontes] Tecla: fontes %s", g_on ? "nitidas" : "do jogo");
-                    overlay::Notify("Fontes do HUD: %s", g_on ? "N\xCDTIDAS" : "DO JOGO");
+                    overlay::Notify(ui_lang::T("Fontes do HUD: %s"), ui_lang::T(g_on ? "N\xCDTIDAS" : "DO JOGO"));
                 }
                 g_keyDown = down;
             }

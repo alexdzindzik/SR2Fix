@@ -60,6 +60,7 @@ inline const std::vector<Item>& Items() {
          "TopLeft:superior esquerdo|TopRight:superior direito|BottomLeft:inferior esquerdo|BottomRight:inferior direito",
          0, 0, 0, Live::Now},
         {"Painel", "Tamanho do painel", "Overlay", "Scale", Kind::Range, "1.0", nullptr, 0.75f, 2.0f, 0.25f, Live::Now},
+        {"Painel", "Idioma (Language)", "Overlay", "Language", Kind::Choice, "Auto", "Auto:autom\xE1tico|pt-BR:Portugu\xEAs|en:English", 0, 0, 0, Live::Now},
     };
     return items;
 }
@@ -82,7 +83,7 @@ overlay_draw::Panel MakeView(const std::vector<Item>& items, const overlay_menu:
                              LiveFn liveNow) {
     overlay_draw::Panel p;
     for (const std::string& name : overlay_menu::Pages(items)) {
-        std::wstring up = overlay_draw::Widen(name);
+        std::wstring up = overlay_draw::Widen(ui_lang::T(name.c_str()));
         for (wchar_t& c : up) {
             if (c >= L'a' && c <= L'z') c = static_cast<wchar_t>(c - 32);
             else if (c >= 0xE0 && c <= 0xFE && c != 0xF7) c = static_cast<wchar_t>(c - 32);  // acentos Latin-1
@@ -94,7 +95,7 @@ overlay_draw::Panel MakeView(const std::vector<Item>& items, const overlay_menu:
     for (size_t r = 0; r < rows.size(); ++r) {
         const Item& it = items[rows[r]];
         overlay_draw::Row row;
-        row.label = overlay_draw::Widen(it.label);
+        row.label = overlay_draw::Widen(ui_lang::T(it.label));
         row.reopen = !liveNow(it);
         row.selected = static_cast<int>(r) == st.row;
         row.value = overlay_draw::Widen(overlay_menu::Display(it, v));
@@ -108,7 +109,7 @@ overlay_draw::Panel MakeView(const std::vector<Item>& items, const overlay_menu:
         } else {
             row.type = overlay_draw::RowType::Stepper;  // listas: seletor com setas
         }
-        if (it.group) row.group = overlay_draw::Widen(it.group);
+        if (it.group) row.group = overlay_draw::Widen(ui_lang::T(it.group));
         p.rows.push_back(row);
     }
     return p;

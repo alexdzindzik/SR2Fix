@@ -45,7 +45,7 @@ First public release. Covers the work since 06/12/2026.
 - Anisotropic filtering up to 16x.
 - Optional SR1-style color grading; pink and purple sky at sunset and dusk.
 - The maximum detail key (`MaxDetailKey`) moved from F10 to F7, because F10 also toggled color grading.
-- `[PostFX] BloomStrength` (0 to 100%), `[PostFX] Blur` and `[Cutscene] Letterbox` (black bars), live in the ini and on the panel's Efeitos page. The default is the original game.
+- `[PostFX] BloomStrength` (0 to 100%), `[PostFX] Blur` and `[Cutscene] Letterbox` (black bars), live in the ini and on the panel's Effects page. The default is the original game.
 
 ### Controller, camera and interface
 - Controller icons in prompts and menus, switching automatically between keyboard and controller.
@@ -55,6 +55,7 @@ First public release. Covers the work since 06/12/2026.
 - 16/12/2026: the shoulder camera returns to the original while sprinting (`ShoulderSprintReturn=1`), general FOV (`Fov`, default 0), and control over the self-centering car camera (`CarRecenter`, default 0 = game). All change live.
 - 16/12/2026: fixed the car FOV growing each time you entered a vehicle, and the active camera missing the car settings.
 - On-screen panel (`[Overlay]`, 16/12/2026): F4 or Back + D-pad down opens it. It writes only the changed key to the ini (backup in `sr2fix.ini.bak`). Short notices appear when a shortcut toggles something. No external library. Undo: `Enabled=0`.
+- `[Overlay] Language` (`Auto`, `pt-BR` or `en`): panel and notices in Portuguese or English, live. `Auto` follows Windows.
 - `[Camera] CarSlideCamera` (default = game): 0 removes the camera swing on the handbrake.
 
 ### Mod support

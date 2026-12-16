@@ -14,6 +14,8 @@ using std::min;
 #include <objidl.h>
 #include <gdiplus.h>
 
+#include "fixes/ui_lang.h"
+
 namespace sr2fix {
 namespace overlay_draw {
 namespace {
@@ -368,8 +370,8 @@ bool Background(const Panel& p, float s, Image* out) {
             FontP f = g_fonts.Make(fontPx, false);
             float gap = 4 * s, group = 10 * s;
             float need = RoundKey(g, 0, -100, L"LB", s, fontPx) + 3 * s + RoundKey(g, 0, -100, L"RB", s, fontPx) + gap +
-                         Measure(g, L"Navegar Abas", f) + group + 12 * s + gap + Measure(g, L"Selecionar", f) + group +
-                         12 * s + gap + Measure(g, L"Confirmar", f) + group + 12 * s + gap + Measure(g, L"Fechar", f);
+                         Measure(g, Widen(ui_lang::T("Navegar Abas")), f) + group + 12 * s + gap + Measure(g, Widen(ui_lang::T("Selecionar")), f) + group +
+                         12 * s + gap + Measure(g, Widen(ui_lang::T("Confirmar")), f) + group + 12 * s + gap + Measure(g, Widen(ui_lang::T("Fechar")), f);
             if (x0 + need <= right || tries == 5) break;
             fontPx *= 0.94f;
         }
@@ -379,13 +381,13 @@ bool Background(const Panel& p, float s, Image* out) {
             float gap = 4 * s, group = 10 * s, x = x0;
             x += RoundKey(g, x, cy, L"LB", s, fontPx) + 3 * s;
             x += RoundKey(g, x, cy, L"RB", s, fontPx) + gap;
-            x += Text(g, L"Navegar Abas", f, hint, x, cy) + group;
+            x += Text(g, Widen(ui_lang::T("Navegar Abas")), f, hint, x, cy) + group;
             x += DpadIcon(g, x, cy, s) + gap;
-            x += Text(g, L"Selecionar", f, hint, x, cy) + group;
+            x += Text(g, Widen(ui_lang::T("Selecionar")), f, hint, x, cy) + group;
             x += CircleButton(g, x, cy, kGreen, L"A", s, fontPx) + gap;
-            x += Text(g, L"Confirmar", f, hint, x, cy) + group;
+            x += Text(g, Widen(ui_lang::T("Confirmar")), f, hint, x, cy) + group;
             x += CircleButton(g, x, cy, kRed, L"B", s, fontPx) + gap;
-            Text(g, L"Fechar", f, hint, x, cy);
+            Text(g, Widen(ui_lang::T("Fechar")), f, hint, x, cy);
         }
     }
     // cabecalho: flor-de-lis dourada, "SR2 FIX" e versao/exe
@@ -473,7 +475,7 @@ bool Content(const Panel& p, float s, Image* out) {
         }
         float x = left;
         x += Text(g, r.label, r.selected ? labelSel : label, r.selected ? White(1) : Rgba(236, 238, 242, 0.92f), x, cy);
-        if (r.reopen) Text(g, L"(ao reabrir)", mark, Rgba(154, 160, 170, 0.75f), x + 6 * s, cy + 0.5f * s);
+        if (r.reopen) Text(g, Widen(ui_lang::T("(ao reabrir)")), mark, Rgba(154, 160, 170, 0.75f), x + 6 * s, cy + 0.5f * s);
         switch (r.type) {
         case RowType::Toggle: {
             float tw = 35 * s, th = 20 * s, tx = right - tw, ty = cy - th / 2, knob = 14.5f * s;

@@ -977,6 +977,25 @@ static void TestOverlayView() {
         CHECK(!pp.rows.empty() && !pp.rows[0].group.empty() && h <= overlay_draw::BodySpace());
     }
     CHECK(!p.rows[0].reopen);
+    // ingles: todo texto do painel tem traducao (menos nomes de idioma, valores e numeros) e a vista sai traduzida
+    auto hasEn = [](const std::string& t) { return ui_lang::FindEn(t.c_str()) != nullptr; };
+    for (const auto& it : items) {
+        CHECK(hasEn(it.page) && hasEn(it.label) && (!it.group || hasEn(it.group)));
+        for (const auto& c : overlay_menu::Choices(it))
+            CHECK(hasEn(c.label) || c.label == c.value || c.label == c.value + " m" || c.value == "pt-BR" || c.value == "en");
+    }
+    ui_lang::Set(ui_lang::kEn);
+    overlay_draw::Panel en = overlay_items::MakeView(items, v, st, [](const overlay_menu::Item&) { return true; });
+    CHECK(en.tabs[0] == L"IMAGE" && en.tabs[1] == L"SHADOWS" && en.rows[0].label == L"Soft shadow edges" && en.rows[0].group == L"SHADOWS");
+    CHECK(overlay_menu::Display(items[0], v) == "OFF" && std::string(ui_lang::T("sem traducao")) == "sem traducao");
+    ui_lang::Set(ui_lang::kPt);
+    CHECK(overlay_menu::Display(items[0], v) == "DESLIGADO");
+    const LANGID ptPt = MAKELANGID(LANG_PORTUGUESE, SUBLANG_PORTUGUESE), de = MAKELANGID(LANG_GERMAN, SUBLANG_GERMAN);
+    CHECK(!ui_lang::Resolve(ui_lang::kAuto, ptPt) && ui_lang::Resolve(ui_lang::kAuto, de));
+    CHECK(ui_lang::Resolve(ui_lang::kEn, ptPt) && !ui_lang::Resolve(ui_lang::kPt, de));
+    CHECK(ConfigFromIni(ParseIni("")).overlayLanguage == 0 && ConfigFromIni(ParseIni("[Overlay]\nLanguage=en\n")).overlayLanguage == 2);
+    CHECK(ConfigFromIni(ParseIni("[Overlay]\nLanguage=pt-BR\n")).overlayLanguage == 1);
+    CHECK(ConfigFromIni(ParseIni("[Overlay]\nLanguage=xx\n")).warnings.size() == 1);
     std::wstring label, state;
     overlay_draw::SplitNotice(L"Fontes do HUD: N\x00CDTIDAS", &label, &state);
     CHECK(label == L"Fontes do HUD: " && state == L"N\x00CDTIDAS");

@@ -79,6 +79,7 @@ Primeira versao publica. Reune o trabalho desde 06/12/2026.
   Visual: vidro escuro, borda lilas/dourada, flor-de-lis, grupos, chaves, sliders e
   seletores (GDI+ do Windows, fade; previa fora do jogo com `overlay_preview`).
 
+- `[Overlay] Language` (`Auto`, `pt-BR` ou `en`): painel e avisos em portugues ou ingles, na hora. `Auto` segue o Windows.
 - Opcao `[Camera] CarSlideCamera` (padrao = jogo): 0 tira o giro da camera no freio de mao.
 
 ### Suporte a mods

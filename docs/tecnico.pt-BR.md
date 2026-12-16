@@ -298,6 +298,8 @@ O fix inicia em duas fases. No `DllMain`: config, log, crash handler e hooks de 
   estava ligado ao abrir). Ini editado a mao com o painel aberto: o painel rele.
 - Reset do device: o state block e solto e recriado; as texturas (MANAGED) ficam. Alt+Tab fecha o painel. Tela cheia,
   janela ou sem borda: o tamanho vem do back buffer a cada quadro.
+- Idioma (`Language`: `Auto`, `pt-BR` ou `en`): os textos do painel e dos avisos ficam em `src/fixes/ui_lang.h`, com o
+  portugues como chave e o ingles como traducao. Vale na hora; `Auto` segue o Windows.
 - Desfazer: `[Overlay] Enabled=0` (vale ao abrir o jogo; nada desenhado e o controle volta a passar direto).
 
 ## Blur, bloom e faixas das cutscenes (16/12/2026)

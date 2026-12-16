@@ -23,6 +23,7 @@
 #include "fixes/overlay_items.h"
 #include "fixes/overlay_menu.h"
 #include "fixes/pad_shortcuts.h"
+#include "fixes/ui_lang.h"
 
 namespace sr2fix {
 namespace overlay {
@@ -161,7 +162,7 @@ bool WritePending() {
     if (!ok) {
         DeleteFileW(tmp.c_str());
         LOG_W("[Overlay] Falha ao gravar o ini (%s); nada mudou no arquivo", list.c_str());
-        Notify("Painel: N\xC3O GRAVADO (veja o log)");
+        Notify(ui_lang::T("Painel: N\xC3O GRAVADO (veja o log)"));
         return false;
     }
     LOG_I("[Overlay] Gravado no ini pelo painel: %s (a releitura do ini aplica)", list.c_str());
@@ -195,6 +196,10 @@ void SetOpen(bool open) {
     LOG_I("[Overlay] Painel %s", open ? "aberto" : "fechado");
 }
 
+int ModeOf(const std::string& v) {
+    return ConfigFromIni(ParseIni("[Overlay]\nLanguage=" + v + "\n")).overlayLanguage;
+}
+
 void HandleInput(overlay_menu::Input in) {
     overlay_menu::Change c = overlay_menu::Apply(g_state, Items(), g_values, in);
     if (c.close) {
@@ -205,8 +210,9 @@ void HandleInput(overlay_menu::Input in) {
     if (!c.changed) return;
     g_pending[overlay_menu::IdOf(*c.item)] = std::make_pair(c.item, c.value);
     g_lastChange = GetTickCount();
-    Notify("%s: %s%s", c.item->label, overlay_menu::Display(*c.item, g_values).c_str(),
-           LiveNow(*c.item) ? "" : " (ao reabrir)");
+    if (overlay_menu::IdOf(*c.item) == "overlay.language") ui_lang::Set(ModeOf(c.value));  // sem esperar a releitura
+    Notify("%s: %s%s%s", ui_lang::T(c.item->label), overlay_menu::Display(*c.item, g_values).c_str(),
+           LiveNow(*c.item) ? "" : " ", LiveNow(*c.item) ? "" : ui_lang::T("(ao reabrir)"));
 }
 
 // Tecla apertada agora (ou repetindo, se repeat). So com o jogo em foco.
@@ -277,6 +283,7 @@ IDirect3DDevice9* g_dev = nullptr;
 IDirect3DStateBlock9* g_sb = nullptr;
 Tex g_bg, g_content, g_stats;
 float g_bgScale = 0;      // escala com que o fundo foi desenhado
+bool g_bgEnglish = false;  // e o idioma
 DWORD g_statsAt = 0;
 double g_anim = 0;        // 0 = painel fechado, 1 = aberto (fade)
 bool g_drawInit = false;
@@ -410,13 +417,15 @@ void SetupState(IDirect3DDevice9* dev, const D3DSURFACE_DESC& d, IDirect3DSurfac
 
 // Prepara as texturas do painel para a escala s. false = falhou (overlay desligado ate o proximo Reset).
 bool PreparePanel(IDirect3DDevice9* dev, float s) {
-    if (g_bgScale != s || !g_bg.t) {
+    const bool english = ui_lang::English();
+    if (g_bgScale != s || !g_bg.t || g_bgEnglish != english) {
         overlay_draw::Image img;
         LARGE_INTEGER t0, t1;
         QueryPerformanceCounter(&t0);
         if (!overlay_draw::Background(View(), s, &img) || !Upload(dev, img, &g_bg)) return false;
         QueryPerformanceCounter(&t1);
         g_bgScale = s;
+        g_bgEnglish = english;
         g_dirty = true;
         g_statsAt = 0;
         LOG_I("[Overlay] Painel desenhado em escala %.2f (%dx%d, %.1f ms)", s, img.w, img.h,
@@ -553,6 +562,7 @@ void PushPad(overlay_menu::Input in) {
 void Configure(const Settings& s, const std::wstring& iniPath) {
     g_s = s;
     g_ini = iniPath;
+    ui_lang::Set(s.language);
     QueryPerformanceFrequency(&g_freq);
     if (s.enabled)
         LOG_I("[Overlay] Ligado: painel na tecla 0x%02X (e Back + D-pad para baixo no controle, se [Pad] Down=overlay); "
@@ -563,6 +573,7 @@ void Configure(const Settings& s, const std::wstring& iniPath) {
 void Reload(const Settings& s) {
     bool enabled = g_s.enabled;
     g_s = s;
+    ui_lang::Set(s.language);
     g_s.enabled = enabled;  // ligar/desligar so ao reabrir (o device precisa ser criado preparado)
 }
 

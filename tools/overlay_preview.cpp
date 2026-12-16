@@ -101,6 +101,7 @@ int wmain(int argc, wchar_t** argv) {
         for (const auto& sec : ini)
             for (const auto& kv : sec.second) values[sec.first + "." + kv.first] = kv.second;
     }
+    ui_lang::Set(ConfigFromIni(ParseIni(text)).overlayLanguage);
     overlay_menu::State st;
     st.page = argc > 4 ? _wtoi(argv[4]) : 1;
     st.row = argc > 5 ? _wtoi(argv[5]) : 0;
@@ -114,7 +115,7 @@ int wmain(int argc, wchar_t** argv) {
     overlay_draw::Image bg, content, stats, notice;
     if (!overlay_draw::Background(p, s, &bg) || !overlay_draw::Content(p, s, &content) ||
         !overlay_draw::Stats(L"118", L"23:14", s, &stats) ||
-        !overlay_draw::Notice(L"Fontes n\x00EDtidas do HUD: ", L"LIGADAS", s, &notice)) {
+        !overlay_draw::Notice(overlay_draw::Widen(ui_lang::T("Fontes n\xEDtidas do HUD")) + L": ", overlay_draw::Widen(ui_lang::T("LIGADO")), s, &notice)) {
         std::fprintf(stderr, "desenho falhou\n");
         return 1;
     }

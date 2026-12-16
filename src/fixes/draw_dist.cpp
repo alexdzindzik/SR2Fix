@@ -7,6 +7,7 @@
 
 #include "core/log.h"
 #include "fixes/overlay.h"
+#include "fixes/ui_lang.h"
 #include "fixes/debug_vars.h"
 
 namespace sr2fix {
@@ -144,7 +145,7 @@ DWORD WINAPI KeepThread(void*) {
             on = !on;
             *g_var = on ? g_scale : 1.0f;
             LOG_I("[Draw] Tecla: distancia de desenho %s (x%.2f)", on ? "aumentada" : "original", on ? g_scale : 1.0f);
-            overlay::Notify("Dist\xE2ncia de desenho: %s", on ? "AUMENTADA" : "ORIGINAL");
+            overlay::Notify(ui_lang::T("Dist\xE2ncia de desenho: %s"), ui_lang::T(on ? "AUMENTADA" : "ORIGINAL"));
         }
         keyDown = down;
         float want = on ? g_scale : 1.0f;
