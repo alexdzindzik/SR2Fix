@@ -53,6 +53,7 @@ bool PatchSlot(void** vt, int slot, void* hook, void** orig) {
     return true;
 }
 
+// So observa o que o DirectInput entregou ao jogo (estado completo); nada e alterado.
 HRESULT WINAPI H_GetState(void* self, DWORD size, void* data) {
     HRESULT hr = o_GetState(self, size, data);
     if (SUCCEEDED(hr) && data) {
@@ -69,6 +70,7 @@ HRESULT WINAPI H_GetState(void* self, DWORD size, void* data) {
     return hr;
 }
 
+// Igual ao H_GetState, para quem le por eventos. Basta um evento real por leitura.
 HRESULT WINAPI H_GetData(void* self, DWORD itemSize, ObjData* items, DWORD* inOut, DWORD flags) {
     HRESULT hr = o_GetData(self, itemSize, items, inOut, flags);
     bool kb = self == g_keyboard, mouse = self == g_mouse;
@@ -93,6 +95,7 @@ HRESULT WINAPI H_GetData(void* self, DWORD itemSize, ObjData* items, DWORD* inOu
     return hr;
 }
 
+// Guarda quais objetos sao o teclado e o mouse do jogo e desvia a leitura deles (GetDeviceState = 9, GetDeviceData = 10).
 HRESULT WINAPI H_CreateDevice(void* self, const GUID& guid, void** out, void* outer) {
     HRESULT hr = o_CreateDevice(self, guid, out, outer);
     if (FAILED(hr) || !out || !*out) return hr;

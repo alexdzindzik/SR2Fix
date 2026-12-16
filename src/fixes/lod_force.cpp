@@ -10,11 +10,13 @@
 #include "fixes/ui_lang.h"
 #include "core/patch.h"
 #include "fixes/loose_rules.h"
+#include "fixes/toggle_rules.h"
 
 namespace sr2fix {
 namespace lod_force {
 namespace {
 
+bool g_meshIni = false;        // MaxDetail do ini (a tecla muda so g_mesh)
 volatile bool g_mesh = false;
 bool g_shaderNight = false;
 int g_key = 0;
@@ -51,6 +53,7 @@ uintptr_t ScanExe(const uint8_t* pat, const char* mask, int* hits) {
 // Copia fiel da escolha original; com g_mesh ligado devolve sempre 0 (o mais detalhado).
 int OriginalChoice(uint8_t* inst);
 
+// Entra no lugar da funcao do jogo (thiscall: inst em ecx, edx ignorado). O byte +0x348 evita escolher 2 vezes no quadro.
 int __fastcall SelectLod(uint8_t* inst, void*) {
     uint8_t& cur = inst[0x348];
     if (cur != 0xFF) return cur;
@@ -95,6 +98,7 @@ bool GameHasFocus() {
     return pid == GetCurrentProcessId();
 }
 
+// Le a tecla do detalhe maximo e, a cada 30 s, registra quantas escolhas foram mudadas.
 DWORD WINAPI KeyThread(void*) {
     bool was = false;
     DWORD last = GetTickCount();
@@ -119,14 +123,16 @@ DWORD WINAPI KeyThread(void*) {
 }  // namespace
 
 void Configure(bool meshLod, bool shaderNight, int toggleKey) {
-    g_mesh = meshLod;
+    g_mesh = g_meshIni = meshLod;
     g_shaderNight = shaderNight;
     g_key = toggleKey;
 }
 
 void Reload(bool meshLod) {
-    if (meshLod == g_mesh) return;
-    g_mesh = meshLod;
+    bool next = toggle_rules::AfterReload(g_mesh, g_meshIni, meshLod);
+    g_meshIni = meshLod;
+    if (next == g_mesh) return;
+    g_mesh = next;
     LOG_I("[LOD] Ini recarregado: modelos %s%s", meshLod ? "no detalhe maximo" : "pela distancia",
           g_installed ? "" : " (desvio nao instalado; vale ao reabrir o jogo)");
 }

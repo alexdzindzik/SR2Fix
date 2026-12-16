@@ -21,6 +21,7 @@ volatile LONG g_bgFull = 0;
 bool g_framePatched = false, g_bgPatched = false, g_syncPatched = false, g_workPatched = false;
 volatile LONG g_skipped = 0;
 
+// Sleep que o jogo faz depois de cada quadro. O ritmo ja e dado pelo nosso limitador; aqui a pausa some.
 void WINAPI FrameSleep(DWORD ms) {
     if (!g_removeGameSleep) {
         g_sleep(ms);
@@ -83,6 +84,7 @@ void WINAPI WorkerWait(DWORD ms) {
     HybridWait([] { return *g_jobCount == 0; }, 0, g_workStepUs);  // sem volta curta: varias threads ociosas gastariam CPU
 }
 
+// Espera da thread do jogo pelo render, medida nos dois modos para o Reporter comparar.
 void WINAPI SyncWait(DWORD ms) {
     LARGE_INTEGER t0, t;
     QueryPerformanceCounter(&t0);

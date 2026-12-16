@@ -47,6 +47,7 @@ uint32_t g_frames = 0;
 int64_t g_freq = 0, g_secStart = 0, g_lastLog = 0;
 double g_fps = 0;
 
+// 2a passada. test ah,5 + jp pula com peso <= 0 ou NaN; test ah,4 (C2) separa o NaN, o unico que conta.
 __declspec(naked) void StubA() {
     __asm {
         test ah, 05h
@@ -67,6 +68,7 @@ __declspec(naked) void StubA() {
     }
 }
 
+// 3a passada: igual ao StubA. O +8 em [esp+8+14h] desconta o pushfd e o push ecx feitos aqui.
 __declspec(naked) void StubB() {
     __asm {
         test ah, 05h
@@ -88,6 +90,7 @@ __declspec(naked) void StubB() {
     }
 }
 
+// Peso por osso: mesmo teste, com a animacao em [edi-20h].
 __declspec(naked) void StubC() {
     __asm {
         test ah, 05h
@@ -172,6 +175,7 @@ bool InstallShort(const char* name, const char* aob, size_t off) {
     return true;
 }
 
+// Alvos falsos do StubC no teste automatico: 1 = usaria o osso, 0 = pularia.
 __declspec(naked) int RetUse() {
     __asm {
         mov eax, 1

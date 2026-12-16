@@ -189,9 +189,8 @@ bool InstallLookup() {
         return false;
     }
     // Primeiros 8 bytes: "sub esp,8 / push ebx / mov ebx,[esp+10h]", sem endereco relativo.
-    void* tramp = patch::Detour("Arquivos", "Busca de arquivo do jogo", fn, 8, reinterpret_cast<void*>(&H_Lookup));
-    if (!tramp) return false;
-    g_lookupTramp = tramp;
+    if (!patch::Detour("Arquivos", "Busca de arquivo do jogo", fn, 8, reinterpret_cast<void*>(&H_Lookup), &g_lookupTramp))
+        return false;
     LOG_I("[Arquivos] Busca de arquivo do jogo desviada em 0x%08X (disco 0x%08X)", static_cast<unsigned>(fn),
           static_cast<unsigned>(g_diskProbe));
     return true;

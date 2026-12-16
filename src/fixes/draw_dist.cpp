@@ -116,6 +116,7 @@ bool FadeOk(float v) { return v > 0.05f && v < 20.0f; }
 // O jogo usa -1 ("usar o padrao", que hoje da 125 m) ou uma distancia positiva.
 bool ShadowOk(float v) { return v == -1.0f || (v > 0.0f && v < 5000.0f); }
 
+// O jogo regrava a distancia das sombras de vez em quando; confere 4 vezes por segundo e reaplica a do ini.
 DWORD WINAPI ShadowThread(void*) {
     long resets = 0;
     float written = -12345.0f;
@@ -135,6 +136,7 @@ DWORD WINAPI ShadowThread(void*) {
     }
 }
 
+// Mesma ideia para a escala do fade da cidade, com a tecla que alterna entre a escala do ini e a original.
 DWORD WINAPI KeepThread(void*) {
     long resets = 0;
     bool on = true, keyDown = false;

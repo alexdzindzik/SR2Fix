@@ -11,7 +11,6 @@ namespace log {
 // Abre o log. O log anterior vira <nome>.prev.log.
 bool Open(const std::wstring& path, LogLevel level);
 void Close();
-bool IsOpen();
 void Write(LogLevel level, const char* fmt, ...);
 // Formata uma linha completa (exposto para os testes). Retorna o tamanho escrito em out.
 int FormatLine(char* out, size_t outSize, const SYSTEMTIME& t, DWORD tid, LogLevel level, const char* msg);

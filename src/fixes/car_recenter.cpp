@@ -43,15 +43,11 @@ void Start() {
         LOG_W("[Camera] Funcao do retorno automatico no carro nao encontrada (%d ocorrencias); CarRecenter sem efeito", hits);
         return;
     }
-    // Se o jogo chamar a funcao entre a escrita do desvio e a atribuicao abaixo, Hook volta para fn (que volta para Hook)
-    // ate g_orig apontar para o trampolim: espera alguns ciclos em vez de pular para um endereco nulo.
-    g_orig = reinterpret_cast<void*>(fn);
-    void* t = patch::Detour("Camera", "Tempo do retorno automatico no carro", fn, kPrologue, reinterpret_cast<void*>(&Hook));
-    if (!t) {
+    if (!patch::Detour("Camera", "Tempo do retorno automatico no carro", fn, kPrologue, reinterpret_cast<void*>(&Hook),
+                       &g_orig)) {
         LOG_W("[Camera] Nao foi possivel desviar a funcao do retorno automatico em 0x%08X", static_cast<unsigned>(fn));
         return;
     }
-    g_orig = t;
     LOG_I("[Camera] Retorno automatico no carro em 0x%08X: %s", static_cast<unsigned>(fn),
           g_holdMs ? "tempo do fix" : "original do jogo");
 }

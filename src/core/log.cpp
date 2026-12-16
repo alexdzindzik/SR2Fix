@@ -58,8 +58,6 @@ void Close() {
     LeaveCriticalSection(&g_lock);
 }
 
-bool IsOpen() { return g_file != INVALID_HANDLE_VALUE; }
-
 void Write(LogLevel level, const char* fmt, ...) {
     if (g_file == INVALID_HANDLE_VALUE || level > g_level) return;
     char msg[1536];

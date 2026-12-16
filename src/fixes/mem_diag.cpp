@@ -44,6 +44,7 @@ int64_t Qpc() {
     return c.QuadPart;
 }
 
+// Mede cada leitura. O tempo na thread de render fica separado, porque so ele aparece como travada na tela.
 BOOL WINAPI H_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD read, LPOVERLAPPED ov) {
     int64_t t0 = Qpc();
     BOOL ok = o_ReadFile(f, buf, n, read, ov);
@@ -402,6 +403,7 @@ void SafeReport() {
     }
 }
 
+// Relatorio periodico em prioridade baixa, para a medicao nao causar a travada que procura.
 DWORD WINAPI ReportThread(LPVOID) {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
     SafeReport();  // base da CPU por thread

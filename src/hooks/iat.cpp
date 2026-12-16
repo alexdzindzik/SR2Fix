@@ -45,9 +45,9 @@ bool HookIat(HMODULE module, const char* dllName, const char* funcName, void* ho
     if (*slot == hook) return true;  // idempotente
     DWORD oldProt = 0;
     if (!VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &oldProt)) return false;
-    void* prev = InterlockedExchangePointer(slot, hook);
+    if (original) InterlockedExchangePointer(original, *slot);  // antes da troca: outra thread pode entrar no hook ja
+    InterlockedExchangePointer(slot, hook);
     VirtualProtect(slot, sizeof(void*), oldProt, &oldProt);
-    if (original) *original = prev;
     return true;
 }
 

@@ -26,6 +26,7 @@ volatile LONG g_running = 0;
 bool g_hooked = false;
 const DWORD kQuietMs = 150;        // espera o jogo ficar esse tempo sem ler
 
+// Marca a hora em que o jogo leu do disco, para o pre-carregamento ceder a vez.
 BOOL WINAPI H_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD read, LPOVERLAPPED ov) {
     if (g_running) InterlockedExchange(&g_lastGameRead, static_cast<LONG>(GetTickCount()));
     return o_ReadFile(f, buf, n, read, ov);
@@ -57,6 +58,7 @@ struct File {
     ULONGLONG size;
 };
 
+// Le todos os pacotes uma vez, em pedacos pequenos, so para deixa-los no cache do Windows. O conteudo e descartado.
 DWORD WINAPI Run(void*) {
     // Prioridade de disco e CPU baixa: o jogo sempre passa na frente.
     // Sem o modo BACKGROUND: ele marca as paginas lidas com prioridade de memoria baixa, e com a RAM cheia o

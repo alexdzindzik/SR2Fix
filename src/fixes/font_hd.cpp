@@ -13,6 +13,7 @@
 #include "fixes/overlay.h"
 #include "fixes/ui_lang.h"
 #include "fixes/font_hd_math.h"
+#include "fixes/toggle_rules.h"
 
 namespace sr2fix {
 namespace font_hd {
@@ -47,6 +48,7 @@ std::vector<Entry> g_entries;
 SRWLOCK g_lock = SRWLOCK_INIT;
 std::unordered_map<IDirect3DBaseTexture9*, Cand> g_cands;
 std::map<std::pair<uint64_t, uint32_t>, IDirect3DTexture9*> g_hdCache;  // (hash, escala) -> textura HD
+bool g_iniOn = true;          // SharpFonts do ini (a tecla muda so g_on)
 volatile bool g_on = true;  // tecla F5 (vale so com enabled)
 bool g_keyDown = false;
 ULONGLONG g_lastPoll = 0;
@@ -246,6 +248,7 @@ void Identify(IDirect3DDevice9* dev, IDirect3DBaseTexture9* base, Cand& c) {
               d.Height, PoolName(d.Pool), bbH, best->h.scale);
 }
 
+// So anota as texturas com formato de fonte. O conteudo ainda nao existe aqui; a identificacao fica para o primeiro uso.
 HRESULT STDMETHODCALLTYPE H_CreateTexture(IDirect3DDevice9* dev, UINT w, UINT h, UINT lv, DWORD usage, D3DFORMAT f,
                                           D3DPOOL pool, IDirect3DTexture9** out, HANDLE* sh) {
     HRESULT hr = o_CreateTexture(dev, w, h, lv, usage, f, pool, out, sh);
@@ -265,6 +268,7 @@ HRESULT STDMETHODCALLTYPE H_CreateTexture(IDirect3DDevice9* dev, UINT w, UINT h,
     return hr;
 }
 
+// Textura no pool DEFAULT nao pode ser lida: identifica pela copia em memoria (src) e repassa o resultado para dst.
 HRESULT STDMETHODCALLTYPE H_UpdateTexture(IDirect3DDevice9* dev, IDirect3DBaseTexture9* src, IDirect3DBaseTexture9* dst) {
     HRESULT hr = o_UpdateTexture(dev, src, dst);
     if (SUCCEEDED(hr) && src && dst) {
@@ -282,6 +286,8 @@ HRESULT STDMETHODCALLTYPE H_UpdateTexture(IDirect3DDevice9* dev, IDirect3DBaseTe
     return hr;
 }
 
+// Troca a fonte do jogo pela nossa na hora de desenhar. Chamado milhares de vezes por quadro: lock de leitura no caminho
+// comum, de escrita so para identificar. A tecla e lida aqui, no maximo a cada 50 ms.
 HRESULT STDMETHODCALLTYPE H_SetTexture(IDirect3DDevice9* dev, DWORD stage, IDirect3DBaseTexture9* tex) {
     if (tex) {
         IDirect3DTexture9* hd = nullptr;
@@ -336,8 +342,11 @@ void Reload(const Settings& s) {
     // Os desvios so existem se SharpFonts=1 ao abrir o jogo; com eles, SharpFonts liga/desliga na hora (como o F5).
     // Escala e diagnostico exigem reiniciar.
     g_s.toggleKey = s.toggleKey;
-    if (g_s.enabled && g_on != s.enabled) {
-        g_on = s.enabled;
+    if (!g_s.enabled) return;
+    bool next = toggle_rules::AfterReload(g_on, g_iniOn, s.enabled);
+    g_iniOn = s.enabled;
+    if (g_on != next) {
+        g_on = next;
         LOG_I("[Fontes] Ini recarregado: fontes %s", g_on ? "nitidas" : "do jogo");
     }
 }

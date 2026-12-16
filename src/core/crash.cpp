@@ -129,6 +129,7 @@ struct DumpJob {
     bool ok;
 };
 
+// Grava o minidump fora da thread que quebrou. O dbghelp so e carregado aqui, na hora do crash.
 DWORD WINAPI DumpThread(LPVOID param) {
     auto job = static_cast<DumpJob*>(param);
     wchar_t sys[MAX_PATH];
@@ -157,6 +158,7 @@ DWORD WINAPI DumpThread(LPVOID param) {
     return 0;
 }
 
+// Ve toda excecao antes do jogo. So registra: a maioria dessas o jogo trata sozinho e nao vira crash.
 LONG CALLBACK VectoredHandler(EXCEPTION_POINTERS* ep) {
     if (!IsSevere(ep->ExceptionRecord->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
     LONG n = InterlockedIncrement(&g_firstChanceCount);
@@ -169,6 +171,8 @@ LONG CALLBACK VectoredHandler(EXCEPTION_POINTERS* ep) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+// Crash de verdade: pilha no log, minidump, e depois o filtro do proprio jogo, se ele tiver um. g_inFilter evita repetir
+// quando a propria coleta quebra.
 LONG WINAPI UnhandledFilter(EXCEPTION_POINTERS* ep) {
     if (InterlockedCompareExchange(&g_inFilter, 1, 0) != 0) return EXCEPTION_CONTINUE_SEARCH;
     LogException(ep, "CRASH (excecao nao tratada)");
@@ -206,6 +210,7 @@ void Install(const Config& cfg, const std::wstring& crashDir) {
     SetUnhandledExceptionFilter(UnhandledFilter);
 }
 
+// O jogo instalaria o filtro dele por cima do nosso. Aqui o dele e so guardado e chamado no fim do UnhandledFilter.
 LPTOP_LEVEL_EXCEPTION_FILTER WINAPI GuardedSetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER filter) {
     char where[300];
     DescribeAddress(_ReturnAddress(), where, sizeof(where));

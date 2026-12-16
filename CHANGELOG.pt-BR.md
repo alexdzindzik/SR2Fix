@@ -16,6 +16,8 @@ Primeira versao publica. Reune o trabalho desde 06/12/2026.
 - Ini recarregado com o jogo aberto (cores, camera, controle, prompts, sombras, FPS).
 - Enderecos do jogo achados por assinatura de bytes (AOB) ou pelo nome da variavel; nenhum endereco fixo.
 - Executaveis validados: Steam e GOG (mesma compilacao).
+- Cada desvio guarda a funcao original antes de entrar em vigor, entao o jogo nunca passa por um ponteiro vazio.
+- Os resumos da sessao vao para o log quando o jogo pede para fechar, e nao mais enquanto o Windows descarrega a DLL.
 
 ### Tempo e frame pacing
 - Correcao do relogio: o jogo dividia a frequencia do contador por 1.000.000 com divisao inteira (bug de velocidade).
@@ -80,6 +82,7 @@ Primeira versao publica. Reune o trabalho desde 06/12/2026.
   seletores (GDI+ do Windows, fade; previa fora do jogo com `overlay_preview`).
 
 - `[Overlay] Language` (`Auto`, `pt-BR` ou `en`): painel e avisos em portugues ou ingles, na hora. `Auto` segue o Windows.
+- O que voce alterna com F5, F6, F7 ou F10 continua assim quando outra opcao muda no painel ou no ini. Antes, qualquer mudanca devolvia as quatro ao valor do ini.
 - Opcao `[Camera] CarSlideCamera` (padrao = jogo): 0 tira o giro da camera no freio de mao.
 
 ### Suporte a mods

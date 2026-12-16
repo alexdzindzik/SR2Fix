@@ -100,10 +100,10 @@ bool Write(const char* owner, const char* name, uintptr_t addr, const void* byte
     return ok;
 }
 
-void* Detour(const char* owner, const char* name, uintptr_t fn, size_t len, void* hook) {
-    if (!fn || !hook || len < 5 || len > kMaxBytes) return nullptr;
+bool Detour(const char* owner, const char* name, uintptr_t fn, size_t len, void* hook, void* volatile* orig) {
+    if (!fn || !hook || !orig || len < 5 || len > kMaxBytes) return false;
     uint8_t* tramp = static_cast<uint8_t*>(VirtualAlloc(nullptr, 32, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
-    if (!tramp) return nullptr;
+    if (!tramp) return false;
     std::memcpy(tramp, reinterpret_cast<const void*>(fn), len);
     tramp[len] = 0xE9;  // jmp rel32 de volta para fn+len
     int32_t back = static_cast<int32_t>((fn + len) - (reinterpret_cast<uintptr_t>(tramp) + len + 5));
@@ -116,11 +116,13 @@ void* Detour(const char* owner, const char* name, uintptr_t fn, size_t len, void
     jmp[0] = 0xE9;                        // jmp rel32 para o hook
     int32_t rel = static_cast<int32_t>(reinterpret_cast<uintptr_t>(hook) - (fn + 5));
     std::memcpy(jmp + 1, &rel, 4);
+    InterlockedExchangePointer(orig, tramp);  // publicado antes do jmp: o hook nunca ve um ponteiro nulo
     if (!Write(owner, name, fn, jmp, len)) {
+        InterlockedExchangePointer(orig, nullptr);  // o desvio nao existe, ninguem usa o trampolim
         VirtualFree(tramp, 0, MEM_RELEASE);
-        return nullptr;
+        return false;
     }
-    return tramp;
+    return true;
 }
 
 namespace {
@@ -148,15 +150,6 @@ bool Restore(const char* owner, const char* name) {
         }
     ReleaseSRWLockExclusive(&g_lock);
     return ok;
-}
-
-int RestoreAll() {
-    AcquireSRWLockExclusive(&g_lock);
-    int n = 0;
-    for (int i = g_count - 1; i >= 0; --i)
-        if (RestoreLocked(g_rec[i])) ++n;
-    ReleaseSRWLockExclusive(&g_lock);
-    return n;
 }
 
 int Count() {

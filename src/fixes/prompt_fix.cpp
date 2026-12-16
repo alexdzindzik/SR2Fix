@@ -50,6 +50,8 @@ void NoteBind(int bind, int sib, int pad) {
         LOG_I("[Prompts] Comando %d (tecla DIK 0x%02X) -> %s", bind, key, prompt_rules::PadImage(pad));
 }
 
+// O jogo pede o texto da tecla de um comando. Com o controle em uso, devolve a imagem do botao; se algum comando nao tiver
+// botao, segue a funcao original.
 const wchar_t* __cdecl H_Markup(const int* binds, int count) {
     if (g_padActive && binds && count > 0 && count <= 8) {
         int pads[8];
@@ -148,10 +150,8 @@ bool Locate(uintptr_t* func) {
 }
 
 bool InstallDetour(uintptr_t fn) {
-    void* tramp = patch::Detour("Prompts", "Funcao de marcacao de tecla", fn, 6, reinterpret_cast<void*>(&H_Markup));
-    if (!tramp) return false;
-    o_Markup = reinterpret_cast<MarkupFn>(tramp);
-    return true;
+    return patch::Detour("Prompts", "Funcao de marcacao de tecla", fn, 6, reinterpret_cast<void*>(&H_Markup),
+                         reinterpret_cast<void**>(&o_Markup));
 }
 
 // Icones dos menus: os scripts do jogo escolhem a imagem pela plataforma ("PC" = teclas) e a interface acha o
@@ -201,9 +201,9 @@ void HookMenuIcons() {
         return;
     }
     // Primeiros 6 bytes: push ebx; mov ebx,[esp+8]; push ebp (sem endereco relativo).
-    void* tramp = patch::Detour("Prompts", "Bitmap por nome (icones dos menus)", fn, 6, reinterpret_cast<void*>(&H_Bitmap));
-    if (!tramp) return;
-    o_Bitmap = reinterpret_cast<BitmapFn>(tramp);
+    if (!patch::Detour("Prompts", "Bitmap por nome (icones dos menus)", fn, 6, reinterpret_cast<void*>(&H_Bitmap),
+                       reinterpret_cast<void**>(&o_Bitmap)))
+        return;
     LOG_I("[Prompts] Icones dos menus: funcao de bitmap por nome em 0x%08X desviada", static_cast<unsigned>(fn));
 }
 
@@ -223,6 +223,7 @@ bool PadMoving(const XState& s) {
            s.rx > dz || s.rx < -dz || s.ry > dz || s.ry < -dz;
 }
 
+// Decide entre teclado e controle (o ultimo usado de verdade vence) e avisa os dois desvios por g_padActive.
 DWORD WINAPI ModeThread(void*) {
     HMODULE xi = LoadLibraryW(L"xinput1_4.dll");
     if (!xi) xi = LoadLibraryW(L"xinput9_1_0.dll");

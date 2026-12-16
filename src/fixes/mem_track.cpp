@@ -164,6 +164,7 @@ void* __fastcall H_SAlloc(void* self, void*, uint32_t size, uint32_t align) {
     return r;
 }
 
+// O rollback devolve o pool ate uma marca. Nao da para saber quantas alocacoes sairam; so o pool vazio zera a conta.
 uint32_t __fastcall H_Rollback(void* self, void*, int mark) {
     uint32_t r = g_origRollback(self, mark);
     if (r & 0xFF) {
@@ -429,12 +430,10 @@ void TryInstall(bool laterPhase) {
                   static_cast<uint32_t>(fn));
             continue;
         }
-        void* t = patch::Detour("MemTrack", s.name, fn, s.len, s.hook);
-        if (!t) {
+        if (!patch::Detour("MemTrack", s.name, fn, s.len, s.hook, s.orig)) {
             LOG_W("[MemTrack] %s em 0x%08X: desvio nao instalado; ponto ignorado", s.name, static_cast<uint32_t>(fn));
             continue;
         }
-        *s.orig = t;
         ++g_hooks;
         LOG_I("[MemTrack] %s em 0x%08X: medindo", s.name, static_cast<uint32_t>(fn));
     }

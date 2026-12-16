@@ -48,6 +48,7 @@ PresentFn o_Present = nullptr;
 ResetFn o_Reset = nullptr;
 bool g_measure = false;
 
+// Troca um metodo na vtable do objeto COM. O original e guardado antes da troca: outra thread pode chamar logo em seguida.
 bool PatchVtable(void* obj, int index, void* hook, void** orig) {
     void** vt = *static_cast<void***>(obj);
     if (vt[index] == hook) return true;
@@ -68,6 +69,7 @@ void LogParams(const char* what, const D3DPRESENT_PARAMETERS* pp) {
           pp->SwapEffect, pp->MultiSampleType, pp->Flags, pp->hDeviceWindow);
 }
 
+// Uma vez por quadro, na thread de render. A ordem importa: cor, foto, painel e so entao a espera do limitador.
 HRESULT STDMETHODCALLTYPE H_Present(IDirect3DDevice9* dev, const RECT* a, const RECT* b, HWND w, const RGNDATA* r) {
     camera_fix::OnFrame();
     color_grade::OnPresent(dev);
@@ -82,6 +84,7 @@ HRESULT STDMETHODCALLTYPE H_Present(IDirect3DDevice9* dev, const RECT* a, const 
     return o_Present(dev, a, b, w, r);
 }
 
+// O Reset falha se sobrar recurso em D3DPOOL_DEFAULT: cada modulo solta os seus antes.
 HRESULT STDMETHODCALLTYPE H_Reset(IDirect3DDevice9* dev, D3DPRESENT_PARAMETERS* pp) {
     LogParams("Reset pedido", pp);
     window_fix::BeforeReset(pp);
@@ -129,6 +132,7 @@ HRESULT STDMETHODCALLTYPE H_EnumAdapterModes(IDirect3D9* d3d, UINT adapter, D3DF
     return hr;
 }
 
+// Ajusta janela e flags antes de criar o device e, com ele pronto, instala os desvios de cada modulo grafico.
 HRESULT STDMETHODCALLTYPE H_CreateDevice(IDirect3D9* d3d, UINT adapter, D3DDEVTYPE type, HWND focus, DWORD flags,
                                          D3DPRESENT_PARAMETERS* pp, IDirect3DDevice9** out) {
     LOG_I("[D3D] CreateDevice: adaptador %u, tipo %d, janela de foco 0x%p, flags 0x%08lX", adapter, type, focus, flags);

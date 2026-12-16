@@ -33,6 +33,8 @@ void Fire(int action) {
     LOG_I("[Pad] Atalho: %s", kNames[action]);
 }
 
+// Entre o controle e o jogo: separa os atalhos (Back + D-pad) e o que o painel usa; o jogo recebe so o resto. A acao fica
+// pendente e quem a executa e o modulo dono, na thread dele (Take).
 DWORD WINAPI H_XInputGetState(DWORD index, XState* st) {
     DWORD r = o_GetState(index, st);
     static volatile LONG calls = 0;

@@ -128,10 +128,13 @@ FARPROC WINAPI H_GetProcAddress(HMODULE mod, LPCSTR name) {
     return real;
 }
 
+// Roda dentro do DllMain, onde LoadLibrary e proibido: usa so modulos ja carregados (kernel32 sempre esta).
 void Fill(void** orig, const wchar_t* dll, const char* name) {
-    if (!*orig) *orig = reinterpret_cast<void*>(GetProcAddress(LoadLibraryW(dll), name));
+    HMODULE m = GetModuleHandleW(dll);
+    if (!*orig && m) *orig = reinterpret_cast<void*>(GetProcAddress(m, name));
 }
 
+// Desvia na IAT de um modulo todas as funcoes de tempo que ele importa.
 void HookModule(HMODULE m, const char* tag) {
     struct { const char* dll; const char* fn; void* hook; void** orig; } hooks[] = {
         {"KERNEL32.dll", "QueryPerformanceCounter", reinterpret_cast<void*>(&H_QPC), reinterpret_cast<void**>(&o_QPC)},

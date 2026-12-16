@@ -65,18 +65,6 @@ inline const std::vector<Item>& Items() {
     return items;
 }
 
-// Lista com todos os valores numericos.
-inline bool NumericChoices(const Item& it) {
-    std::vector<overlay_menu::Choice> cs = overlay_menu::Choices(it);
-    if (cs.empty()) return false;
-    for (const auto& c : cs) {
-        char* end = nullptr;
-        std::strtod(c.value.c_str(), &end);
-        if (c.value.empty() || *end) return false;
-    }
-    return true;
-}
-
 // Vista da pagina atual. liveNow(item) diz se a mudanca vale na hora.
 template <class LiveFn>
 overlay_draw::Panel MakeView(const std::vector<Item>& items, const overlay_menu::Values& v, const overlay_menu::State& st,

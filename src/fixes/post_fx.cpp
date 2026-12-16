@@ -45,6 +45,7 @@ __declspec(naked) void BlurTest() {
     }
 }
 
+// Faixas escondidas: volta sem desenhar.
 __declspec(naked) void BarsHook() {
     __asm {
         cmp g_noBars, 0
@@ -55,6 +56,7 @@ __declspec(naked) void BarsHook() {
     }
 }
 
+// Reconhece pelo bytecode o shader que soma o bloom na cena e cria o nosso, igual mas com a forca numa constante.
 HRESULT STDMETHODCALLTYPE H_CreatePs(IDirect3DDevice9* d, const DWORD* fn, IDirect3DPixelShader9** out) {
     HRESULT hr = o_CreatePs(d, fn, out);
     if (FAILED(hr) || !out || !*out || !IsGameComposite(reinterpret_cast<const uint32_t*>(fn))) return hr;
@@ -68,6 +70,7 @@ HRESULT STDMETHODCALLTYPE H_CreatePs(IDirect3DDevice9* d, const DWORD* fn, IDire
     return hr;
 }
 
+// Com a forca abaixo de 100, o nosso shader entra no lugar do shader do jogo.
 HRESULT STDMETHODCALLTYPE H_SetPs(IDirect3DDevice9* d, IDirect3DPixelShader9* ps) {
     int strength = g_s.bloomStrength;
     if (ps && ps == g_gameComposite && g_composite && strength < 100) {
@@ -114,14 +117,10 @@ void StartBars() {
         LOG_W("[Cutscene] Desenho das faixas pretas nao encontrado; Letterbox sem efeito");
         return;
     }
-    // Ate o trampolim existir, o hook volta para a propria funcao (mesma regra do car_recenter).
-    g_origBars = reinterpret_cast<void*>(fn);
-    void* t = patch::Detour("Cutscene", "Faixas pretas", fn, kBarsPrologue, reinterpret_cast<void*>(&BarsHook));
-    if (!t) {
+    if (!patch::Detour("Cutscene", "Faixas pretas", fn, kBarsPrologue, reinterpret_cast<void*>(&BarsHook), &g_origBars)) {
         LOG_W("[Cutscene] Nao foi possivel desviar o desenho das faixas em 0x%08X", static_cast<unsigned>(fn));
         return;
     }
-    g_origBars = t;
     LOG_I("[Cutscene] Faixas pretas: %s", g_noBars ? "escondidas" : "como no jogo");
 }
 

@@ -39,26 +39,3 @@ function Test-IsSR2FixFile([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return $false }
     return ((Get-Item -LiteralPath $Path).VersionInfo.ProductName -eq 'SR2Fix')
 }
-
-function Stop-Game {
-    $p = Get-Process -Name SR2_pc -ErrorAction SilentlyContinue
-    if (-not $p) { return }
-    $p | ForEach-Object { [void]$_.CloseMainWindow() }
-    $p | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
-    Get-Process -Name SR2_pc -ErrorAction SilentlyContinue | Stop-Process -Force
-    Start-Sleep -Seconds 2
-}
-
-function Set-IniKey([string]$Path, [string]$Section, [string]$Key, [string]$Value) {
-    $lines = [Collections.Generic.List[string]](Get-Content -LiteralPath $Path)
-    $in = $false; $done = $false; $secIdx = -1
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-        if ($lines[$i] -match '^\s*\[(.+)\]\s*$') { $in = ($Matches[1] -eq $Section); if ($in) { $secIdx = $i }; continue }
-        if ($in -and $lines[$i] -match "^\s*$Key\s*=") { $lines[$i] = "$Key=$Value"; $done = $true; break }
-    }
-    if (-not $done) {
-        if ($secIdx -lt 0) { $lines.Add("[$Section]"); $secIdx = $lines.Count - 1 }
-        $lines.Insert($secIdx + 1, "$Key=$Value")
-    }
-    Set-Content -LiteralPath $Path -Value $lines -Encoding ASCII
-}

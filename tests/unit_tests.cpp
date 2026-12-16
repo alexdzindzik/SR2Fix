@@ -19,7 +19,9 @@
 #include "fixes/night_math.h"
 #include "fixes/ini_edit.h"
 #include "fixes/io_rules.h"
+#include "core/patch.h"
 #include "fixes/overlay_items.h"
+#include "fixes/toggle_rules.h"
 #include "fixes/overlay_menu.h"
 #include "fixes/pacing_math.h"
 #include "fixes/pad_rules.h"
@@ -1025,7 +1027,42 @@ void TestAnimGuardPerBone() {
     CHECK(sr2fix::anim_guard::SelfTestPerBone(nan, &anim) == 1);
 }
 
+// Painel gravando outra chave nao desfaz a tecla; mudar a propria chave vale.
+static void TestToggleReload() {
+    using sr2fix::toggle_rules::AfterReload;
+    CHECK(AfterReload(false, true, true) == false);   // desligado na tecla, ini igual
+    CHECK(AfterReload(true, false, false) == true);   // ligado na tecla, ini igual
+    CHECK(AfterReload(true, true, false) == false);
+    CHECK(AfterReload(false, false, true) == true);
+}
+
+static int __cdecl DetourAdd(int a) { return a + 1; }
+static void* volatile g_detourOrig = nullptr;
+static int __cdecl DetourHook(int a) { return reinterpret_cast<int(__cdecl*)(int)>(g_detourOrig)(a) + 100; }
+
+// Detour de verdade numa funcao montada na memoria (mov eax,[esp+4] / inc eax / nop / ret).
+static void TestDetour() {
+    using namespace sr2fix;
+    const uint8_t code[] = {0x8B, 0x44, 0x24, 0x04, 0x40, 0x90, 0xC3};
+    auto* fn = static_cast<uint8_t*>(VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+    std::memcpy(fn, code, sizeof(code));
+    auto call = reinterpret_cast<int(__cdecl*)(int)>(fn);
+    CHECK(call(1) == DetourAdd(1));
+    void* hook = reinterpret_cast<void*>(&DetourHook);
+    CHECK(!patch::Detour("Teste", "curto", reinterpret_cast<uintptr_t>(fn), 4, hook, &g_detourOrig));
+    CHECK(g_detourOrig == nullptr);
+    CHECK(patch::Detour("Teste", "soma", reinterpret_cast<uintptr_t>(fn), 5, hook, &g_detourOrig));
+    CHECK(g_detourOrig != nullptr && call(1) == 102);
+    void* volatile other = nullptr;
+    CHECK(!patch::Detour("Teste", "repetido", reinterpret_cast<uintptr_t>(fn), 5, hook, &other));
+    CHECK(other == nullptr && call(1) == 102);
+    CHECK(patch::Restore("Teste", "soma") && call(1) == 2);
+    VirtualFree(fn, 0, MEM_RELEASE);
+}
+
 int main() {
+    TestToggleReload();
+    TestDetour();
     TestAnimGuardPerBone();
     TestOverlayView();
     TestIniEdit();

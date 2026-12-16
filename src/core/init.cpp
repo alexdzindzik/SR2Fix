@@ -108,6 +108,7 @@ Direct3DCreate9Fn g_realD3DCreate9 = nullptr;
 bool g_suefHookedExe = false;
 bool g_resolutionDone = false;
 
+// Primeiro ponto em que o codigo do jogo ja esta decifrado e fora do DllMain: dispara a fase 2 antes de criar o D3D.
 void* WINAPI HookDirect3DCreate9(UINT sdkVersion) {
     RunPhase2("Direct3DCreate9");
     LOG_I("Direct3DCreate9(SDK %u) chamado pelo jogo", sdkVersion);
@@ -118,9 +119,27 @@ void* WINAPI HookDirect3DCreate9(UINT sdkVersion) {
     return d3d;
 }
 
+// Resumos da sessao, uma vez so, quando o jogo chama ExitProcess. Nesse momento as outras threads ainda vivem e os
+// locks funcionam. No DLL_PROCESS_DETACH elas ja foram mortas, talvez segurando o lock do log: registrar la pode travar.
+void WINAPI HookExitProcess(UINT code) {
+    static volatile LONG s_once = 0;
+    if (InterlockedExchange(&s_once, 1) == 0) {
+        if (g_cfg.timingMeasure) timing_probe::LogTotals();
+        mem_diag::LogTotals();
+        pool_diag::LogTotals();
+        mem_track::LogTotals();
+        io_fix::LogTotals();
+        patch::LogSummary();
+        LOG_I("Jogo encerrado (codigo %u)", code);
+    }
+    ExitProcess(code);  // importado pela nossa dll, nao passa pelo hook
+}
+
 void InstallPhase1Hooks() {
     HMODULE exe = GetModuleHandleW(nullptr);
     void* orig = nullptr;
+    bool ep = HookIat(exe, "KERNEL32.dll", "ExitProcess", reinterpret_cast<void*>(&HookExitProcess), &orig);
+    LOG_I("Hook IAT exe!ExitProcess (resumo ao fechar): %s", ep ? "aplicado" : "nao encontrado");
     g_suefHookedExe = HookIat(exe, "KERNEL32.dll", "SetUnhandledExceptionFilter",
                               reinterpret_cast<void*>(&crash::GuardedSetUnhandledExceptionFilter), &orig);
     LOG_I("Hook IAT exe!SetUnhandledExceptionFilter: %s", g_suefHookedExe ? "aplicado" : "nao encontrado");
@@ -214,6 +233,9 @@ void Phase1(HMODULE self) {
     anim_guard::Configure(g_cfg.animNaNGuard);
     io_fix::Configure(g_cfg.ioCloseFileEvents, g_cfg.ioCachedPackages);
     io_fix::InstallHooks();  // depois do diagnostico: fica por fora e ve o retorno do jogo
+    // Fica no DllMain de proposito: o jogo le a tabela de resolucoes antes de criar o Direct3D (fase 2), e depois disso a
+    // troca nao aparece no menu. As consultas de monitor sao do user32, que o exe importa e o Windows ja carregou.
+    // Se falhar aqui, a fase 2 tenta de novo.
     if (g_cfg.resolutionEnabled)
         g_resolutionDone = resolution_fix::Apply(g_cfg.windowMonitor, g_cfg.resolutionWidth, g_cfg.resolutionHeight);
 }
@@ -334,19 +356,12 @@ void RunPhase2(const char* trigger) {
 
 }  // namespace sr2fix
 
+// So a fase 1 roda aqui, com o lock do carregador preso: nada de LoadLibrary nem de esperar outra thread.
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
         sr2fix::Phase1(inst);
-    } else if (reason == DLL_PROCESS_DETACH) {
-        if (sr2fix::g_cfg.timingMeasure) sr2fix::timing_probe::LogTotals();
-        sr2fix::mem_diag::LogTotals();
-        sr2fix::pool_diag::LogTotals();
-        sr2fix::mem_track::LogTotals();
-        sr2fix::io_fix::LogTotals();
-        sr2fix::patch::LogSummary();
-        LOG_I("SR2Fix descarregado");
-        sr2fix::log::Close();
     }
+    // DLL_PROCESS_DETACH: nada. O resumo sai no HookExitProcess e o Windows fecha o arquivo do log.
     return TRUE;
 }

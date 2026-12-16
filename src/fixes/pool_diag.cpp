@@ -84,6 +84,8 @@ std::vector<uintptr_t> FindDword(const Image& im, uint32_t v) {
     return out;
 }
 
+// Acha a vtable de uma classe pelo RTTI do MSVC: nome -> descritor de tipo (8 bytes antes) -> locator -> ponteiro logo antes
+// da vtable. Cada passo exige exatamente 1 resultado; senao devolve 0.
 uint32_t VtableFor(const Image& im, const char* cls) {
     size_t n = std::strlen(cls) + 1;
     uintptr_t name = 0;
@@ -115,6 +117,7 @@ uint32_t VtableFor(const Image& im, const char* cls) {
     return static_cast<uint32_t>(refs[0] + 4);
 }
 
+// Uso do pool pelos getters da propria classe. So chama se o codigo for um getter simples; __except cobre pool ja liberado.
 bool ReadUsage(uint8_t* obj, uint32_t* used, uint32_t* total) {
     __try {
         auto vt = *reinterpret_cast<uint8_t***>(obj);
@@ -203,6 +206,7 @@ SRWLOCK g_warnLock = SRWLOCK_INIT;
 void* g_origPrint = nullptr;
 void* g_origError = nullptr;
 
+// Conta por formato (o ponteiro do texto no exe identifica o aviso). Devolve quantas vezes ele ja apareceu.
 LONG CountWarn(const char* fmt) {
     AcquireSRWLockExclusive(&g_warnLock);
     LONG n = 0;
@@ -308,12 +312,10 @@ void InstallWarnHooks(const Image& im) {
             LOG_W("[Pools] %s nao encontrada (ou com inicio diferente); esses avisos nao serao registrados", s.what);
             continue;
         }
-        void* t = patch::Detour("Pools", s.what, fn, len, s.hook);
-        if (!t) {
+        if (!patch::Detour("Pools", s.what, fn, len, s.hook, s.orig)) {
             LOG_W("[Pools] Nao foi possivel desviar %s em 0x%08X", s.what, static_cast<uint32_t>(fn));
             continue;
         }
-        *s.orig = t;
         LOG_I("[Pools] Avisos de memoria do jogo: %s em 0x%08X registrada no log", s.what, static_cast<uint32_t>(fn));
     }
 }
@@ -381,7 +383,7 @@ void Start() {
 
 void LogTotals() {
     if (!g_enabled || !g_started) return;
-    // No DLL_PROCESS_DETACH a thread ja morreu; o lock pode estar com ela. So tenta.
+    // O jogo esta fechando: se a thread do relatorio estiver com o lock, desiste em vez de segurar o encerramento.
     if (!TryEnterCriticalSection(&g_lock)) return;
     LeaveCriticalSection(&g_lock);
     Report("Resumo da sessao", 40);

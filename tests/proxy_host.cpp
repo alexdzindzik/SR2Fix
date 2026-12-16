@@ -96,7 +96,8 @@ int wmain(int argc, wchar_t** argv) {
         if (code != 0) { std::printf("codigo de saida do filho: %lu\n", code); return Fail("o filho falhou"); }
         const char* expected[] = {"carregado (fase 1", "Fase 2 iniciada por DirectInput8Create", "SHA-256",
                                   "dinput8.dll do sistema carregado", "repassado -> 0x00000000", "Crash handler: ativo",
-                                  "[Timing] Hooks de medicao em sr2_pc.exe", "[Timing] --- intervalo", "Sleep pedido"};
+                                  "[Timing] Hooks de medicao em sr2_pc.exe", "[Timing] --- intervalo", "Sleep pedido",
+                                  "Jogo encerrado (codigo 0)"};
         for (const char* e : expected)
             if (log.find(e) == std::string::npos) { std::printf("faltou no log: %s\n", e); return Fail("log incompleto"); }
         std::printf("OK: proxy carregou, repassou DirectInput8Create e registrou o ambiente\n");

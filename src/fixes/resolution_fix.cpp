@@ -103,6 +103,8 @@ int PatchRange(uint8_t* begin, uint8_t* end, const char* label, std::vector<uint
 
 struct Range { uint8_t* begin; uint8_t* end; };
 
+// A tabela muda a resolucao, mas o texto "2048x1536" do menu e fixo. Esta thread troca o texto na memoria. So funciona com
+// o mesmo numero de letras, porque nao ha espaco para mais.
 DWORD WINAPI LabelThread(LPVOID) {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
     char label[32];

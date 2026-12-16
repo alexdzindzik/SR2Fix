@@ -14,6 +14,8 @@ First public release. Covers the work since 06/12/2026.
 - The ini is reloaded while the game runs (colors, camera, controller, prompts, shadows, FPS).
 - Game addresses are found by byte signature (AOB) or by variable name; none are hard-coded.
 - Validated executables: Steam and GOG (same build).
+- Each hook stores the original function before it goes live, so the game cannot call through an empty pointer.
+- The session summaries are written to the log when the game asks to exit, no longer while Windows is unloading the DLL.
 
 ### Timing and frame pacing
 - Clock fix: the game divided the counter frequency by 1,000,000 using integer division (speed bug).
@@ -56,6 +58,7 @@ First public release. Covers the work since 06/12/2026.
 - 16/12/2026: fixed the car FOV growing each time you entered a vehicle, and the active camera missing the car settings.
 - On-screen panel (`[Overlay]`, 16/12/2026): F4 or Back + D-pad down opens it. It writes only the changed key to the ini (backup in `sr2fix.ini.bak`). Short notices appear when a shortcut toggles something. No external library. Undo: `Enabled=0`.
 - `[Overlay] Language` (`Auto`, `pt-BR` or `en`): panel and notices in Portuguese or English, live. `Auto` follows Windows.
+- What you toggle with F5, F6, F7 or F10 stays that way when another option changes in the panel or the ini. Before, any change brought all four back to their ini values.
 - `[Camera] CarSlideCamera` (default = game): 0 removes the camera swing on the handbrake.
 
 ### Mod support

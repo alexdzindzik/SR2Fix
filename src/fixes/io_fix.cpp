@@ -93,6 +93,8 @@ HANDLE WINAPI H_CreateFileA(LPCSTR name, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES
     return h;
 }
 
+// O jogo cria um evento logo depois de abrir cada arquivo assincrono e nunca o fecha. Se o par bater (mesma thread, mesmo
+// trecho de codigo), o evento fica associado ao arquivo.
 HANDLE WINAPI H_CreateEventW(LPSECURITY_ATTRIBUTES sa, BOOL manual, BOOL initial, LPCWSTR name) {
     void* ret = GameReturn(_ReturnAddress());
     t_gameCaller = ret;
@@ -112,6 +114,7 @@ HANDLE WINAPI H_CreateEventW(LPSECURITY_ATTRIBUTES sa, BOOL manual, BOOL initial
     return ev;
 }
 
+// Ao fechar o arquivo, fecha junto o evento associado, fora do lock.
 BOOL WINAPI H_CloseHandle(HANDLE h) {
     t_gameCaller = _ReturnAddress();
     BOOL ok = o_CloseHandle(h);

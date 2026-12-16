@@ -11,6 +11,7 @@
 #include "shaders/shadow_soft_12.h"
 #include "shaders/shadow_soft_16.h"
 #include "shaders/shadow_soft_8.h"
+#include "fixes/toggle_rules.h"
 
 namespace sr2fix {
 namespace shadow_fix {
@@ -93,6 +94,7 @@ bool Contains(const BYTE* b, UINT n, const char* s) {
     return false;
 }
 
+// Diz se o shader e um combinador de sombras. Ler o bytecode e caro: o resultado fica guardado por ponteiro.
 PsInfo* Classify(IDirect3DPixelShader9* ps) {
     for (int i = 0; i < g_psSeenCount; ++i)
         if (g_psSeen[i].ps == ps) return &g_psSeen[i];
@@ -145,6 +147,7 @@ bool PatchVtable(void* obj, int index, void* hook, void** orig) {
 bool Scaled() { return g_size != kGameSize; }
 DWORD Scale(DWORD v) { return static_cast<DWORD>((static_cast<unsigned long long>(v) * g_size) / kGameSize); }
 
+// Reconhece o mapa de sombras pelo tamanho (960) e uso (profundidade) e cria maior. Se a placa recusar, volta a 960.
 HRESULT STDMETHODCALLTYPE H_CreateTexture(IDirect3DDevice9* d, UINT w, UINT h, UINT lv, DWORD usage, D3DFORMAT f,
                                           D3DPOOL pool, IDirect3DTexture9** out, HANDLE* sh) {
     bool shadow = w == kGameSize && h == kGameSize && (usage & D3DUSAGE_DEPTHSTENCIL);
@@ -167,6 +170,7 @@ HRESULT STDMETHODCALLTYPE H_CreateTexture(IDirect3DDevice9* d, UINT w, UINT h, U
     return hr;
 }
 
+// O alvo de cor do mapa precisa ter o mesmo tamanho da profundidade, senao o D3D9 recusa o par.
 HRESULT STDMETHODCALLTYPE H_CreateRT(IDirect3DDevice9* d, UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE ms, DWORD q,
                                      BOOL lock, IDirect3DSurface9** out, HANDLE* sh) {
     if (w == kGameSize && h == kGameSize && Scaled()) {
@@ -179,6 +183,7 @@ HRESULT STDMETHODCALLTYPE H_CreateRT(IDirect3DDevice9* d, UINT w, UINT h, D3DFOR
     return o_CreateRT(d, w, h, f, ms, q, lock, out, sh);
 }
 
+// Marca quando o jogo esta desenhando dentro do mapa de sombras; viewport e recorte so sao escalados ai.
 HRESULT STDMETHODCALLTYPE H_SetDS(IDirect3DDevice9* d, IDirect3DSurface9* s) {
     g_inShadow = s && s == g_shadowSurf;
     return o_SetDS(d, s);
@@ -216,6 +221,7 @@ bool ShadowOnPixelStage() {
     return false;
 }
 
+// So diagnostico: acompanha a constante c34, que diz o caminho usado pelo combinador do jogo.
 HRESULT STDMETHODCALLTYPE H_SetPsConst(IDirect3DDevice9* d, UINT start, const float* v, UINT count) {
     if (v && start <= 34 && 34 < start + count) {
         const float* c = v + (34 - start) * 4;
@@ -231,6 +237,7 @@ HRESULT STDMETHODCALLTYPE H_SetPsConst(IDirect3DDevice9* d, UINT start, const fl
     return o_SetPsConst(d, start, v, count);
 }
 
+// Combinador do jogo -> o nosso, com os parametros em c220.
 HRESULT STDMETHODCALLTYPE H_SetPs(IDirect3DDevice9* d, IDirect3DPixelShader9* ps) {
     g_curPs = ps;
     NoteShadowUse();
@@ -291,6 +298,7 @@ HRESULT STDMETHODCALLTYPE H_CreatePs(IDirect3DDevice9* d, const DWORD* fn, IDire
     return hr;
 }
 
+// Anota em que estagios o mapa de sombras esta e liga o filtro LINEAR neles (PCF da placa).
 HRESULT STDMETHODCALLTYPE H_SetTexture(IDirect3DDevice9* d, DWORD stage, IDirect3DBaseTexture9* t) {
     HRESULT hr = o_SetTexture(d, stage, t);
     int i = StageIndex(stage);
@@ -306,6 +314,7 @@ HRESULT STDMETHODCALLTYPE H_SetTexture(IDirect3DDevice9* d, DWORD stage, IDirect
     return hr;
 }
 
+// Mantem LINEAR no mapa mesmo se o jogo pedir outro filtro; nas texturas comuns, aplica o anisotropico.
 HRESULT STDMETHODCALLTYPE H_SetSampler(IDirect3DDevice9* d, DWORD stage, D3DSAMPLERSTATETYPE type, DWORD v) {
     int i = StageIndex(stage);
     if (i >= 0 && g_stageShadow[i] && (type == D3DSAMP_MAGFILTER || type == D3DSAMP_MINFILTER)) {
@@ -341,7 +350,10 @@ void ConfigureSoft(const SoftSettings& s) {
 
 void ReloadSoft(const SoftSettings& s) {
     bool was = g_soft.enabled;
-    ConfigureSoft(s);
+    bool next = toggle_rules::AfterReload(g_softOn, was, s.enabled);
+    g_soft = s;
+    g_soft.taps = shadow_soft::NormalizeTaps(s.taps);
+    g_softOn = next;
     if (was != s.enabled || g_softLogs) g_softLogs = 0;  // registra de novo o estado em uso
     LOG_I("[Sombras] Borda suave (ini): %s, %d leituras, raio %.2f, vies %.4f, ruido %s%s", s.enabled ? "ligada" : "desligada",
           g_soft.taps, s.radius, s.bias, s.noise ? "sim" : "nao",

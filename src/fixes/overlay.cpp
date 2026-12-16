@@ -122,6 +122,7 @@ FILETIME IniTime() {
     return a.ftLastWriteTime;
 }
 
+// Valores mostrados no painel = ini do disco, com as mudancas ainda nao gravadas por cima.
 void LoadValues() {
     std::string text;
     if (!ReadFile(g_ini, &text)) return;
@@ -134,6 +135,8 @@ void LoadValues() {
     g_iniTime = IniTime();
 }
 
+// Grava so as chaves mudadas. Escreve num .tmp e troca o arquivo de uma vez: uma queda no meio nao deixa o ini pela metade.
+// A thread que vigia o ini ve a mudanca e aplica no jogo.
 bool WritePending() {
     if (g_pending.empty()) return true;
     std::string text;
@@ -171,6 +174,7 @@ bool WritePending() {
     return true;
 }
 
+// A opcao vale agora ou so ao reabrir? Algumas dependem de o recurso ter sido ligado quando o jogo abriu.
 bool LiveNow(const Item& it) {
     switch (it.live) {
     case Live::Now: return true;
@@ -200,6 +204,7 @@ int ModeOf(const std::string& v) {
     return ConfigFromIni(ParseIni("[Overlay]\nLanguage=" + v + "\n")).overlayLanguage;
 }
 
+// Aplica uma entrada ao menu. A mudanca vai para a fila (g_pending) e e gravada meio segundo depois da ultima.
 void HandleInput(overlay_menu::Input in) {
     overlay_menu::Change c = overlay_menu::Apply(g_state, Items(), g_values, in);
     if (c.close) {
@@ -230,6 +235,7 @@ bool KeyEdge(int vk, bool repeat, DWORD now) {
     return fire;
 }
 
+// Uma vez por quadro, na thread do Present: abre/fecha, consome a fila do controle, le o teclado e grava o pendente.
 void PollInput() {
     DWORD now = GetTickCount();
     bool focus = GameHasFocus();
@@ -373,6 +379,7 @@ bool HasNotices() {
     return any;
 }
 
+// Estado completo para desenhar quadrados 2D. Nada do que o jogo deixou ligado pode vazar; quem chama restaura depois.
 void SetupState(IDirect3DDevice9* dev, const D3DSURFACE_DESC& d, IDirect3DSurface9* bb) {
     dev->SetRenderTarget(0, bb);
     D3DVIEWPORT9 vp = {0, 0, d.Width, d.Height, 0.0f, 1.0f};
@@ -449,6 +456,7 @@ bool PreparePanel(IDirect3DDevice9* dev, float s) {
     return true;
 }
 
+// Desenha os avisos, do mais velho para o mais novo. As texturas nascem e morrem so aqui, na thread do Present.
 void DrawNotices(IDirect3DDevice9* dev, float s, float W, float areaL, float areaR) {
     if (!g_s.notify) return;
     DWORD now = GetTickCount();
@@ -477,6 +485,8 @@ void DrawNotices(IDirect3DDevice9* dev, float s, float W, float areaL, float are
     ReleaseSRWLockExclusive(&g_noteLock);
 }
 
+// Salva o estado do jogo num state block, desenha painel e avisos no backbuffer e devolve tudo como estava. O render target
+// nao entra no state block e e salvo a parte.
 void Draw(IDirect3DDevice9* dev) {
     IDirect3DSurface9* bb = nullptr;
     if (FAILED(dev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb))) return;
@@ -585,6 +595,7 @@ void AdjustCreateFlags(DWORD* flags) {
     LOG_I("[Overlay] D3DCREATE_PUREDEVICE removido para poder salvar e restaurar o estado do jogo");
 }
 
+// Mede o tempo de quadro, le a entrada e anima o fade. Com o painel fechado e sem avisos, nao toca no device.
 void OnPresent(IDirect3DDevice9* dev) {
     if (!g_s.enabled || !dev) return;
     LARGE_INTEGER now;
@@ -609,6 +620,7 @@ void OnReset() {
     g_failed = false;
 }
 
+// Pode ser chamado de qualquer thread: so guarda o texto. A textura e criada no DrawNotices.
 void Notify(const char* fmt, ...) {
     if (!g_s.enabled || !g_s.notify) return;
     char b[160];
@@ -632,6 +644,7 @@ void Notify(const char* fmt, ...) {
     ReleaseSRWLockExclusive(&g_noteLock);
 }
 
+// Roda na thread que le o XInput. Com o painel aberto, transforma os botoes em entradas do menu e os esconde do jogo.
 uint16_t FilterPad(unsigned index, uint16_t buttons) {
     if (!g_s.enabled || index >= 4) return buttons;
     if (!g_open) {

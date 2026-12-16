@@ -20,7 +20,7 @@ tests/       testes automáticos
 tools/       instalador e geradores de arquivos opcionais
 ```
 
-O fix inicia em duas fases. No `DllMain`: config, log, crash handler e hooks de IAT. Na primeira chamada do jogo a `Direct3DCreate9` ou `DirectInput8Create`, com o código do jogo já carregado: assinaturas e patches em memória. Um patch só é aplicado quando a assinatura tem exatamente uma ocorrência; senão o log avisa e fica o comportamento original.
+O fix inicia em duas fases. No `DllMain`: config, log, crash handler e hooks de IAT. Na primeira chamada do jogo a `Direct3DCreate9` ou `DirectInput8Create`, com o código do jogo já carregado: assinaturas e patches em memória. Um patch só é aplicado quando a assinatura tem exatamente uma ocorrência; senão o log avisa e fica o comportamento original. Quando o jogo chama `ExitProcess`, os resumos da sessão vão para o log; o `DLL_PROCESS_DETACH` não faz nada.
 
 ## Marco 2: relogio do jogo (06/12/2026)
 

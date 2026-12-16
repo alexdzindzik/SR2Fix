@@ -214,11 +214,13 @@ bool Enabled() { return g_enabled; }
 
 bool Reload(const Config& cfg) {
     if (!g_enabled) return !cfg.colorEnabled && !cfg.nightGrade;  // o device foi criado sem preparo para a gradacao
+    // Uma tecla so para as duas gradacoes: mudar [Color] Enabled ou [Night] Grade no ini religa; o resto nao mexe.
+    if (cfg.colorEnabled != g_day || cfg.nightGrade != g_night) g_on = true;
     SetConstants(cfg);
     g_key = cfg.colorToggleKey;
-    g_on = true;
     LOG_I("[Color] Valores do ini aplicados ao vivo (dia %s, noite %s)", g_day ? "ligada" : "desligada",
           g_night ? "ligada" : "desligada");
+    if (!g_on) LOG_I("[Color] Continua desligada pela tecla");
     return true;
 }
 

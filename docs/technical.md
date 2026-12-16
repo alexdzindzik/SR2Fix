@@ -20,7 +20,7 @@ tests/       automated tests
 tools/       installer and generators of optional files
 ```
 
-The fix starts in two phases. In `DllMain`: config, log, crash handler and IAT hooks. On the game's first call to `Direct3DCreate9` or `DirectInput8Create`, when the game code is already loaded: signatures and in-memory patches. A patch is applied only when its signature has exactly one match; otherwise the log says so and the original behavior stays.
+The fix starts in two phases. In `DllMain`: config, log, crash handler and IAT hooks. On the game's first call to `Direct3DCreate9` or `DirectInput8Create`, when the game code is already loaded: signatures and in-memory patches. A patch is applied only when its signature has exactly one match; otherwise the log says so and the original behavior stays. When the game calls `ExitProcess`, the session summaries go to the log; `DLL_PROCESS_DETACH` does nothing.
 
 ## Timing and frame pacing
 

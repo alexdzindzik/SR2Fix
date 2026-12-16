@@ -27,13 +27,12 @@ bool Write(const char* owner, const char* name, uintptr_t addr, const void* byte
 
 // Desvia o inicio de uma funcao do jogo para hook: copia os len primeiros bytes (instrucoes inteiras, SEM endereco
 // relativo; 5 <= len <= kMaxBytes) para um trampolim que termina em "jmp fn+len", e escreve "jmp hook" + nops em fn
-// pelo Write acima. Devolve o trampolim (chamar para executar a funcao original) ou nullptr sem alterar nada.
-void* Detour(const char* owner, const char* name, uintptr_t fn, size_t len, void* hook);
+// pelo Write acima. *orig recebe o trampolim (chamar para executar a funcao original) ANTES do desvio existir: outra
+// thread do jogo pode entrar no hook assim que o jmp e escrito. Em falha devolve false, com *orig nulo e nada alterado.
+bool Detour(const char* owner, const char* name, uintptr_t fn, size_t len, void* hook, void* volatile* orig);
 
 // Devolve os bytes originais do patch (owner, name). So restaura se a memoria ainda tem os bytes que escrevemos.
 bool Restore(const char* owner, const char* name);
-// Restaura todos (ordem inversa). Para testes e descarga controlada; no fim do processo nao e chamado.
-int RestoreAll();
 
 int Count();
 // Resumo no log: quantos patches, de quais modulos.

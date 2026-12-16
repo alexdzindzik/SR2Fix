@@ -263,6 +263,8 @@ bool Pressed(int key, bool* wasDown) {
     return hit;
 }
 
+// Acha a lista de submodos e depois, a cada 50 ms, trata as teclas e reaplica o preset se o jogo regravou algum submodo.
+// A tremida fica no OnFrame porque precisa mudar a cada quadro.
 DWORD WINAPI Thread(void*) {
     int tries = 0;
     while (!Locate()) {
@@ -328,6 +330,8 @@ DWORD WINAPI Thread(void*) {
     }
 }
 
+// Tremida do carro em velocidade. Com g_lock. Soma um desvio pequeno ao ponto olhado nas copias ativas; a base sem tremida
+// fica em g_shakeBase e volta quando ela acaba. A velocidade sai da posicao da camera, suavizada em 0,3 s.
 void UpdateShake() {
     uint8_t* b = g_block;
     LARGE_INTEGER now;

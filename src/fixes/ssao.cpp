@@ -63,6 +63,7 @@ bool PatchVtable(void* obj, int index, void* hook, void** orig) {
     return true;
 }
 
+// Procura uma constante ou sampler pelo nome na tabela CTAB do bytecode. E assim que os shaders do jogo sao reconhecidos.
 bool CtabHas(const DWORD* code, const char* name) {
     if (!code) return false;
     for (int i = 1; i < 4096; ++i) {
@@ -204,6 +205,7 @@ IDirect3DTexture9* Render(IDirect3DDevice9* dev) {
     return g_texA;
 }
 
+// H_Create* acham os shaders de AO do jogo; H_Set* acompanham qual esta ativo. g_busy ignora as nossas proprias chamadas.
 HRESULT STDMETHODCALLTYPE H_CreateVS(IDirect3DDevice9* d, const DWORD* c, void** o) {
     HRESULT hr = o_CreateVS(d, c, o);
     if (SUCCEEDED(hr) && o && *o && CtabHas(c, "ssao_focalLen")) g_gameAoVs = *o;
@@ -228,6 +230,7 @@ HRESULT STDMETHODCALLTYPE H_SetPS(IDirect3DDevice9* d, void* s) {
     }
     return o_SetPS(d, s);
 }
+// O registro c101 do shader do jogo traz a distancia focal da camera, que o nosso AO precisa.
 void TakeFocal(UINT start, const float* data, UINT count) {
     if (data && start <= 101 && start + count > 101) {
         std::memcpy(g_focal, data + (101 - start) * 4, sizeof(g_focal));
@@ -242,6 +245,8 @@ HRESULT STDMETHODCALLTYPE H_SetPSConst(IDirect3DDevice9* d, UINT start, const fl
     if (!g_busy && g_curPS && g_curPS == g_gameAoPs) TakeFocal(start, data, count);
     return o_SetPSConst(d, start, data, count);
 }
+// Dois momentos no estagio 0: no shader de AO do jogo, guarda a profundidade linear; no que junta o AO com a cena, desenha o
+// nosso e entrega no lugar.
 HRESULT STDMETHODCALLTYPE H_SetTexture(IDirect3DDevice9* d, DWORD stage, IDirect3DBaseTexture9* t) {
     if (g_busy || stage != 0 || !t) return o_SetTexture(d, stage, t);
     if (g_curPS && g_curPS == g_gameAoPs) {
